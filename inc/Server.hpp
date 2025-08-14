@@ -1,11 +1,17 @@
 #include <string>
 #include <stdexcept>
+#include <vector>
 
 class Server
 {
 	private:
-		static int	getPort(char *s);
-		std::string	getPassword(char *s);
+		std::string			_password;
+		int					_port;
+		std::vector<int>	_clients;
+
+		void		loadPort(char *s);
+		void		loadPassword(char *s);
+		static int	setNonBlocking(int fd);
 		int			setupListenSocket(int port);
 
 	public:
@@ -14,7 +20,7 @@ class Server
 		Server& operator=(const Server&);
 		Server(const Server&);
 
-		void start(int port);
+		void start(void);
 		void stop(void);
 		bool isRunning(void) const;
 };

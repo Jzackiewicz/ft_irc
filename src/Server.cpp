@@ -4,16 +4,18 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
+#include <fcntl.h>
 
 Server::Server(int argc, char **argv)
 {
 	if (argc != 3)
 	{
 		std::cerr << "Usage: " << argv[0] << " <port> <password>" << std::endl;
-		throw std::invalid_argument("Invalid arguments");
+		throw (std::invalid_argument("Invalid arguments"));
 	}
-	int port = getPort(argv[1]);
-	this->start(port);
+	loadPort(argv[1]);
+	loadPassword(argv[2]);
+	this->start();
 }
 
 Server::~Server()
@@ -35,7 +37,15 @@ Server& Server::operator=(const Server& other)
 	return (*this);
 }
 
-int			Server::getPort(char *s)
+int	Server::setNonBlocking(int fd)
+{
+    int flags = fcntl(fd, F_GETFL, 0);
+    if (flags == -1)
+		return -1;
+    return fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+}
+
+void	Server::loadPort(char *s)
 {
 	int	port;
 
@@ -46,7 +56,14 @@ int			Server::getPort(char *s)
 	iss >> port;
 	if (!iss || !iss.eof() || port < 0 || port > 65535)
 		throw std::invalid_argument("Invalid port number");
-	return port;
+	this->_port = port;
+}
+
+void Server::loadPassword(char *s)
+{
+	if (!s || std::string(s).empty())
+		throw std::invalid_argument("Password cannot be empty");
+	this->_password = std::string(s);
 }
 
 int Server::setupListenSocket(int port)
@@ -80,16 +97,37 @@ int Server::setupListenSocket(int port)
 		close(lfd);
 		throw (std::runtime_error("Failed to listen on socket"));
 	}
-	return lfd;
+	if (this->setNonBlocking(lfd) == -1)
+	{
+		close(lfd);
+		throw (std::runtime_error("Failed to set socket to non-blocking"));
+	}
+	return (lfd);
 }
 
-void Server::start(int port)
+void Server::start(void)
 {
-	int	lfd;
+	int		lfd;
+	fd_set	read_fds;
 
-	lfd = setupListenSocket(port);
-	std::cout << "Server is listening on port " << port << "...\n";
+	lfd = setupListenSocket(this->_port);
+	std::cout << "Server is listening on port " << this->_port << "...\n";
 
+	while (true)
+	{
+		FD_ZERO(&read_fds);
+		FD_SET(lfd, &read_fds);
+		int max_fd = lfd;
+
+		if (select(max_fd + 1, &read_fds, nullptr, nullptr, nullptr) < 0)
+		{
+			close(lfd);
+			throw std::runtime_error("select failed");
+		}
+
+		if (FD_ISSET(lfd, &read_fds))
+			break; // Exit loop when there is a connection request
+	}
 	sockaddr_in6 client_addr;
 	socklen_t client_len = sizeof(client_addr);
 	int cfd = accept(lfd, (sockaddr*)&client_addr, &client_len);
@@ -98,14 +136,13 @@ void Server::start(int port)
 	std::cout << "Client connected.\n";
 
 	char buf[1024];
-	ssize_t n = recv(cfd, buf, sizeof(buf)-1, 0); // odbiór
+	ssize_t n = recv(cfd, buf, sizeof(buf)-1, 0);
 	if (n > 0)
 	{
 		buf[n] = '\0';
 		std::cout << "Recieved: " << buf << "\n";
 		send(cfd, buf, n, 0);
 	}
-
 	close(cfd);
 	close(lfd);
 }
