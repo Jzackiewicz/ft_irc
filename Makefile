@@ -1,34 +1,39 @@
+# **************************************************************************** #
+#                                                                              #
+#                                                         :::      ::::::::    #
+#    Makefile                                           :+:      :+:    :+:    #
+#                                                     +:+ +:+         +:+      #
+#    By: dbozic <marvin@42.fr>                      +#+  +:+       +#+         #
+#                                                 +#+#+#+#+#+   +#+            #
+#    Created: 2025/08/13 18:31:17 by dbozic            #+#    #+#              #
+#    Updated: 2025/08/13 18:31:17 by dbozic           ###   ########.fr        #
+#                                                                              #
+# **************************************************************************** #
+
 CC = c++
-CFLAGS = -g -Wall -Wextra -Werror -std=c++98
+FLAGS = -Wall -Wextra -Werror -std=c++98
+SOURCES = main.cpp
+OBJECTS = $(SOURCES:%.cpp=%.o)
+PROGRAM = ircserv
 
-NAME = ircserv
+all: $(PROGRAM)
 
-CPP_DIR = src/
-SRCS = $(shell find $(CPP_DIR) -name '*.cpp')
-OBJ_DIR = obj
-OBJS = $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SRCS))
+%.o: %.cpp
+		$(CC) $(FLAGS) -c $< -o $@
 
-all: $(NAME)
-
-$(NAME): $(OBJS)
-	$(CC) $(CFLAGS) -o $(NAME) $(OBJS)
-
-$(LIB_DIR)_all:
-	$(MAKE) -C $(LIB_DIR)
-
-$(OBJ_DIR)/%.o: %.cpp | $(OBJ_DIR)
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(OBJ_DIR):
-	mkdir -p $(OBJ_DIR)
+${PROGRAM}: $(OBJECTS)
+		$(CC) $(FLAGS) $(OBJECTS) -o $(PROGRAM)
 
 clean:
-	rm -rf $(OBJ_DIR)
+		rm -f $(OBJECTS)
 
 fclean: clean
-	rm -f $(NAME)
+		rm -f $(PROGRAM)
 
 re: fclean all
 
-.PHONY: all clean fclean re
+full: re
+		make clean
+		clear
+
+.PHONY: all clean fclean re full
