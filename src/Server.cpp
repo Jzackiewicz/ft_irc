@@ -160,6 +160,7 @@ bool Server::handleClient(int clientIdx, fd_set &read_fds)
 	if (readBytes > 0)
 	{
 		ssize_t sent = 0;
+		std::cout << "Client (fd=" << fd << ") sent: " << std::string(buf, readBytes) << "\n";
 		while (sent < readBytes)
 		{
 			ssize_t m = send(fd, buf + sent, readBytes - sent, 0);
