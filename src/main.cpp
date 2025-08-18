@@ -6,6 +6,8 @@ int	main(int argc, char **argv)
 	try
 	{
 		Server server(argc, argv);
+		server.start();
+		server.stop();
 	}
 	catch (const std::exception &e)
 	{

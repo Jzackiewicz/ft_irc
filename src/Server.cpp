@@ -1,7 +1,6 @@
 #include "../inc/Server.hpp"
 #include <iostream>
 #include <sstream>
-#include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
 #include <fcntl.h>
@@ -17,8 +16,6 @@ Server::Server(int argc, char **argv)
 	}
 	loadPort(argv[1]);
 	loadPassword(argv[2]);
-	this->start();
-	this->stop();
 }
 
 Server::~Server()
@@ -88,7 +85,7 @@ int Server::setupListenSocket(int port)
 	addr = sockaddr_in();
 	addr.sin_family = AF_INET;
 	addr.sin_port = htons(port);
-	addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+	addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK); // 127.0.0.1
 
 	if (bind(lfd, (sockaddr*)&addr, sizeof(addr)) < 0)
 	{
@@ -108,6 +105,93 @@ int Server::setupListenSocket(int port)
 	return (lfd);
 }
 
+void Server::loadClientsFds(int lfd, fd_set &read_fds, int &max_fd)
+{
+	FD_ZERO(&read_fds);
+	FD_SET(lfd, &read_fds);
+	max_fd = lfd;
+	for (size_t i = 0; i < this->_clients.size(); ++i)
+	{
+		FD_SET(this->_clients[i], &read_fds);
+		if (this->_clients[i] > max_fd)
+			max_fd = this->_clients[i];
+	}
+}
+
+void Server::acceptPendingConnections(int lfd)
+{
+	sockaddr_in	client_addr;
+	socklen_t	client_len;
+	int			cfd;
+
+	while (true)
+	{
+		client_len = sizeof(client_addr);
+		cfd = accept(lfd, (sockaddr*)&client_addr, &client_len);
+		if (cfd < 0)
+		{
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				break; // No more connections to accept
+			std::perror("accept");
+			break;
+		}
+		if (setNonBlocking(cfd) == -1)
+		{
+			std::perror("fcntl(O_NONBLOCK) on client");
+			close(cfd);
+			continue;
+		}
+		this->_clients.push_back(cfd);
+		std::cout << "Client connected (fd=" << cfd << ")\n";
+	}
+}
+
+bool Server::handleClient(int clientIdx, fd_set &read_fds)
+{
+	int		fd;
+	char	buf[1024];
+	ssize_t readBytes;
+
+	fd = this->_clients[clientIdx];
+	if (!FD_ISSET(fd, &read_fds))
+		return false;
+
+	readBytes = recv(fd, buf, sizeof(buf), 0);
+	if (readBytes > 0)
+	{
+		ssize_t sent = 0;
+		while (sent < readBytes)
+		{
+			ssize_t m = send(fd, buf + sent, readBytes - sent, 0);
+			if (m < 0)
+			{
+				std::perror("send");
+				close(fd);
+				this->_clients.erase(this->_clients.begin() + clientIdx);
+				return true;
+			}
+			sent += m;
+		}
+	}
+	else if (readBytes == 0)
+	{
+		std::cout << "Client disconnected (fd=" << fd << ")\n";
+		close(fd);
+		this->_clients.erase(this->_clients.begin() + clientIdx);
+		return true;
+	}
+	else // readBytes < 0
+	{
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return false; // No data to read
+		std::perror("recv");
+		close(fd);
+		this->_clients.erase(this->_clients.begin() + clientIdx);
+		return true;
+	}
+	return false;
+}
+
 void Server::start(void)
 {
 	int     lfd;
@@ -118,96 +202,20 @@ void Server::start(void)
 
 	while (true)
 	{
-		FD_ZERO(&read_fds);
-		FD_SET(lfd, &read_fds);
-		int max_fd = lfd;
-
-		for (size_t i = 0; i < this->_clients.size(); ++i)
-		{
-			FD_SET(this->_clients[i], &read_fds);
-			if (this->_clients[i] > max_fd)
-				max_fd = this->_clients[i];
-		}
+		int max_fd;
+		loadClientsFds(lfd, read_fds, max_fd);
 		if (select(max_fd + 1, &read_fds, NULL, NULL, NULL) < 0)
 		{
 			std::perror("select");
 			break;
 		}
-
 		if (FD_ISSET(lfd, &read_fds))
-		{
-			for (;;)
-			{
-				sockaddr_in client_addr;
-				socklen_t client_len = sizeof(client_addr);
-				int cfd = accept(lfd, (sockaddr*)&client_addr, &client_len);
-				if (cfd < 0)
-				{
-					std::perror("accept");
-					break;
-				}
-				if (setNonBlocking(cfd) == -1)
-				{
-					std::perror("fcntl(O_NONBLOCK) on client");
-					close(cfd);
-					continue;
-				}
-				this->_clients.push_back(cfd);
-				std::cout << "Client connected (fd=" << cfd << ")\n";
-			}
-		}
+			acceptPendingConnections(lfd);
 
 		for (size_t i = 0; i < this->_clients.size(); )
 		{
-			int fd = this->_clients[i];
-			if (!FD_ISSET(fd, &read_fds))
-			{
-				++i;
-				continue;
-			}
-
-			char buf[1024];
-			while (true)
-			{
-				ssize_t n = recv(fd, buf, sizeof(buf), 0);
-				if (n > 0)
-				{
-					ssize_t sent = 0;
-					while (sent < n)
-					{
-						ssize_t m = send(fd, buf + sent, n - sent, 0);
-						if (m < 0)
-						{
-							std::perror("send");
-							close(fd);
-							this->_clients.erase(this->_clients.begin() + i);
-							break;
-						}
-						sent += m;
-					}
-				}
-				else if (n == 0)
-				{
-					std::cout << "Client disconnected (fd=" << fd << ")\n";
-					close(fd);
-					this->_clients.erase(this->_clients.begin() + i);
-					fd = -1;
-				}
-				else // n < 0
-				{
-					if (errno == EAGAIN || errno == EWOULDBLOCK)
-						break;
-					std::perror("recv");
-					close(fd);
-					this->_clients.erase(this->_clients.begin() + i);
-					fd = -1;
-				}
-
-				if (fd == -1) break; // klient usunięty
-				if (errno == EAGAIN || errno == EWOULDBLOCK) break;
-				if (n < (ssize_t)sizeof(buf)) break;
-			}
-			if (fd != -1) ++i;
+			if (!handleClient(i, read_fds))
+				++i; // client not deleted
 		}
 	}
 	close(lfd);
