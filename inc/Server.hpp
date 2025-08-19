@@ -3,14 +3,16 @@
 #include <string>
 #include <stdexcept>
 #include <vector>
+#include <map>
 #include <sys/socket.h>
+#include "Client.hpp"
 
 class Server
 {
 	private:
 		std::string			_password;
 		int					_port;
-		std::vector<int>	_clients;
+		std::vector<Client>	_clients;
 
 		void		loadPort(char *s);
 		void		loadPassword(char *s);
@@ -19,12 +21,12 @@ class Server
 		void		loadClientsFds(int lfd, fd_set &read_fds, int &max_fd);
 		void		acceptPendingConnections(int lfd);
 		bool		handleClient(int clientIdx, fd_set &read_fds);
+		bool		disconnectClient(int clientIdx, const char *reason);
+		void		parseMessage(int fd, const std::string &message);
 
 	public:
 		Server(int argc, char **argv);
 		~Server(void);
-		Server& operator=(const Server&);
-		Server(const Server&);
 
 		void start(void);
 		void stop(void);

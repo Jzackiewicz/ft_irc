@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <cstdio>
 #include <errno.h>
+#include <algorithm>
 
 Server::Server(int argc, char **argv)
 {
@@ -20,21 +21,7 @@ Server::Server(int argc, char **argv)
 
 Server::~Server()
 {
-	// Destructor implementation
-}
-
-Server::Server(const Server& other)
-{
-	(void)other; // Suppress unused parameter warning
-	// Copy constructor implementation
-}
-
-Server& Server::operator=(const Server& other)
-{
-	if (this != &other) {
-		// Assignment operator implementation
-	}
-	return (*this);
+	this->stop();
 }
 
 int	Server::setNonBlocking(int fd)
@@ -52,21 +39,20 @@ void	Server::loadPort(char *s)
 	if (!s)
 		throw std::invalid_argument("Port string cannot be null");
 	std::istringstream iss(s);
-
 	iss >> port;
 	if (!iss || !iss.eof() || port < 0 || port > 65535)
 		throw std::invalid_argument("Invalid port number");
 	this->_port = port;
 }
 
-void Server::loadPassword(char *s)
+void	Server::loadPassword(char *s)
 {
 	if (!s || std::string(s).empty())
 		throw std::invalid_argument("Password cannot be empty");
 	this->_password = std::string(s);
 }
 
-int Server::setupListenSocket(int port)
+int	Server::setupListenSocket(int port)
 {
 	int	lfd;
 	int opt = 1;
@@ -105,20 +91,20 @@ int Server::setupListenSocket(int port)
 	return (lfd);
 }
 
-void Server::loadClientsFds(int lfd, fd_set &read_fds, int &max_fd)
+void	Server::loadClientsFds(int lfd, fd_set &read_fds, int &max_fd)
 {
 	FD_ZERO(&read_fds);
 	FD_SET(lfd, &read_fds);
 	max_fd = lfd;
 	for (size_t i = 0; i < this->_clients.size(); ++i)
 	{
-		FD_SET(this->_clients[i], &read_fds);
-		if (this->_clients[i] > max_fd)
-			max_fd = this->_clients[i];
+		FD_SET(this->_clients[i].getSocketFd(), &read_fds);
+		if (this->_clients[i].getSocketFd() > max_fd)
+			max_fd = this->_clients[i].getSocketFd();
 	}
 }
 
-void Server::acceptPendingConnections(int lfd)
+void	Server::acceptPendingConnections(int lfd)
 {
 	sockaddr_in	client_addr;
 	socklen_t	client_len;
@@ -141,56 +127,59 @@ void Server::acceptPendingConnections(int lfd)
 			close(cfd);
 			continue;
 		}
-		this->_clients.push_back(cfd);
+		this->_clients.push_back(Client(cfd));
 		std::cout << "Client connected (fd=" << cfd << ")\n";
 	}
 }
 
-bool Server::handleClient(int clientIdx, fd_set &read_fds)
+bool	Server::handleClient(int clientIdx, fd_set &read_fds)
 {
-	int		fd;
-	char	buf[1024];
-	ssize_t readBytes;
+	Client &cl = this->_clients[clientIdx];
+	int fd = cl.getSocketFd();
 
-	fd = this->_clients[clientIdx];
 	if (!FD_ISSET(fd, &read_fds))
-		return false;
-
-	readBytes = recv(fd, buf, sizeof(buf), 0);
-	if (readBytes > 0)
+		return (false); // No data to read for this client
+	try
 	{
-		ssize_t sent = 0;
-		std::cout << "Client (fd=" << fd << ") sent: " << std::string(buf, readBytes) << "\n";
-		while (sent < readBytes)
+		cl.receiveData();
+		while (cl.hasCompleteLine())
 		{
-			ssize_t m = send(fd, buf + sent, readBytes - sent, 0);
-			if (m < 0)
-			{
-				std::perror("send");
-				close(fd);
-				this->_clients.erase(this->_clients.begin() + clientIdx);
-				return true;
-			}
-			sent += m;
+			std::string message = cl.popLine();
+			this->parseMessage(fd, message);
 		}
+		return (false);
 	}
-	else if (readBytes == 0)
+	catch (const std::runtime_error &e)
 	{
-		std::cout << "Client disconnected (fd=" << fd << ")\n";
-		close(fd);
-		this->_clients.erase(this->_clients.begin() + clientIdx);
-		return true;
-	}
-	else // readBytes < 0
-	{
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return false; // No data to read
-		std::perror("recv");
-		close(fd);
-		this->_clients.erase(this->_clients.begin() + clientIdx);
-		return true;
-	}
-	return false;
+        std::cerr << "Error handling client (fd=" << fd << "): " << e.what() << "\n";
+        return (disconnectClient(clientIdx, e.what()));
+    }
+}
+
+bool Server::disconnectClient(int clientIdx, const char* reason)
+{
+	int fd;
+	
+	if (clientIdx < 0 || static_cast<size_t>(clientIdx) >= this->_clients.size())
+		return (false);
+	fd = this->_clients[clientIdx].getSocketFd();
+	if (!reason || !*reason)
+		std::cout << "Disconnecting client (fd=" << fd << ")\n";
+	else
+		std::cout << "Disconnecting client (fd=" << fd << "): " << reason << "\n";
+	this->_clients[clientIdx].cleanup();
+	this->_clients.erase(this->_clients.begin() + clientIdx);
+	return (true);
+}
+
+void	Server::parseMessage(int fd, const std::string &message)
+{
+	// Placeholder for message parsing logic
+	// This function should handle the parsed message from the client
+	std::cout << "Received message from fd " << fd << ": " << message << std::endl;
+	// For now, just echo back the message
+	std::string output = message + "\r\n";
+	send(fd, output.c_str(), output.size(), 0);
 }
 
 void Server::start(void)
@@ -222,10 +211,12 @@ void Server::start(void)
 	close(lfd);
 }
 
-void Server::stop(void)
+void	Server::stop(void)
 {
 	for (size_t i = 0; i < this->_clients.size(); ++i)
-		close(this->_clients[i]);
+	{
+		this->_clients[i].cleanup();
+	}
 	this->_clients.clear();
 	std::cout << "Server stopped.\n";
 }
