@@ -17,5 +17,14 @@ class CommandParser
 	static void _findCmdName(s_parsed &parsed);
 
   public:
+	/**
+	 *
+	 * @brief Parse a raw input from user
+	 * @cmd input from user,
+	 *
+	 * @return A struct containing: raw input, a vector of command tokens and a command enum \
+	 * if no command return raw input, vector of tokens + NONE
+	 *
+	 **/
 	static s_parsed parseInput(std::string cmd);
 };

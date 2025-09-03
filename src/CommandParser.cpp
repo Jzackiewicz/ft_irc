@@ -47,6 +47,15 @@ void CommandParser::_findCmdName(s_parsed &parsed)
 		parsed.command = t_parsed::PRIVMSG;
 }
 
+/**
+ *
+ * @brief Parse a raw input from user
+ * @cmd input from user,
+ *
+ * @return A struct containing: raw input, a vector of command tokens and a command enum \
+ * if no command return raw input, vector of tokens + NONE
+ *
+ **/
 t_parsed CommandParser::parseInput(std::string cmd)
 {
 	t_parsed parsed;
