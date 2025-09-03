@@ -50,6 +50,7 @@ void CommandParser::_findCmdName(s_parsed &parsed)
 t_parsed CommandParser::parseInput(std::string cmd)
 {
 	t_parsed parsed;
+	parsed.rawInput = cmd;
 	parsed.tokens = std::vector<std::string>();
 	parsed.command = s_parsed::NONE;
 

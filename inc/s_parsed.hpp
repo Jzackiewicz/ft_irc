@@ -24,6 +24,7 @@ typedef struct s_parsed
 		PRIVMSG = 10,
 	};
 
+	std::string rawInput;
 	std::vector<std::string> tokens;
 	s_parsed::command command;
 } t_parsed;
