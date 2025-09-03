@@ -1,4 +1,5 @@
 #include "CommandParser.hpp"
+#include "s_parsed.hpp"
 
 std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::string delimeter) const
 {
@@ -17,14 +18,51 @@ std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::stri
 	return (tokens);
 }
 
-std::vector<std::string> CommandParser::parseInput(std::string cmd) const
+void CommandParser::_findCmdName(s_parsed &parsed) const
 {
+	std::string cmdCall = parsed.tokens[0];
+
+	for (size_t i = 0; i < cmdCall.length(); i++)
+		cmdCall[i] = std::toupper(cmdCall[i]);
+
+	if ("CAP" == cmdCall)
+		parsed.command = t_parsed::CAP;
+	else if ("PASS" == cmdCall)
+		parsed.command = t_parsed::PASS;
+	else if ("NICK" == cmdCall)
+		parsed.command = t_parsed::NICK;
+	else if ("USER" == cmdCall)
+		parsed.command = t_parsed::USER;
+	else if ("JOIN" == cmdCall)
+		parsed.command = t_parsed::JOIN;
+	else if ("TOPIC" == cmdCall)
+		parsed.command = t_parsed::TOPIC;
+	else if ("INVITE" == cmdCall)
+		parsed.command = t_parsed::INVITE;
+	else if ("KICK" == cmdCall)
+		parsed.command = t_parsed::KICK;
+	else if ("MODE" == cmdCall)
+		parsed.command = t_parsed::MODE;
+	else if ("PRIVMSG" == cmdCall)
+		parsed.command = t_parsed::PRIVMSG;
+}
+
+t_parsed CommandParser::parseInput(std::string cmd) const
+{
+	t_parsed parsed;
+	parsed.tokens = std::vector<std::string>();
+	parsed.command = s_parsed::NONE;
+
 	if (cmd.empty())
-		return (std::vector<std::string>());
+		return (parsed);
 
 	std::size_t firstNoSpace = cmd.find_first_not_of(" \t\v");
 	if (firstNoSpace != std::string::npos)
 		cmd = cmd.substr(firstNoSpace);
 
-	return (_stringTokenize(cmd, " "));
+	parsed.tokens = _stringTokenize(cmd, " ");
+
+	_findCmdName(parsed);
+
+	return (parsed);
 }
