@@ -1,7 +1,7 @@
 #include "CommandParser.hpp"
 #include "s_parsed.hpp"
 
-std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::string delimeter) const
+std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::string delimeter)
 {
 	std::vector<std::string> tokens;
 	std::string token;
@@ -18,7 +18,7 @@ std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::stri
 	return (tokens);
 }
 
-void CommandParser::_findCmdName(s_parsed &parsed) const
+void CommandParser::_findCmdName(s_parsed &parsed)
 {
 	std::string cmdCall = parsed.tokens[0];
 
@@ -47,7 +47,7 @@ void CommandParser::_findCmdName(s_parsed &parsed) const
 		parsed.command = t_parsed::PRIVMSG;
 }
 
-t_parsed CommandParser::parseInput(std::string cmd) const
+t_parsed CommandParser::parseInput(std::string cmd)
 {
 	t_parsed parsed;
 	parsed.tokens = std::vector<std::string>();

@@ -8,14 +8,14 @@
 class CommandParser
 {
   private:
-	std::vector<std::string> _stringTokenize(std::string s, std::string delimeter) const;
-	void _findCmdName(s_parsed &parsed) const;
-
-  public:
 	CommandParser();
 	CommandParser(const CommandParser &);
 	CommandParser &operator=(const CommandParser &);
 	~CommandParser();
 
-	s_parsed parseInput(std::string cmd) const;
+	static std::vector<std::string> _stringTokenize(std::string s, std::string delimeter);
+	static void _findCmdName(s_parsed &parsed);
+
+  public:
+	static s_parsed parseInput(std::string cmd);
 };
