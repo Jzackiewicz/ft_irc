@@ -7,7 +7,7 @@ std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::stri
 	std::string token;
 	size_t pos = 0;
 
-	while ((pos = s.find(delimeter)) != std::string::npos)
+	while ((pos = s.find(delimeter)) != std::string::npos && pos != s.length() - 1)
 	{
 		token = s.substr(0, pos);
 		tokens.push_back(token);
