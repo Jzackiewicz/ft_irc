@@ -4,6 +4,7 @@ CFLAGS = -g -Wall -Wextra -Werror -std=c++98
 NAME = ircserv
 
 CPP_DIR = src/
+INC_DIR = ./inc
 SRCS = $(shell find $(CPP_DIR) -name '*.cpp')
 OBJ_DIR = obj
 OBJS = $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SRCS))
@@ -11,14 +12,14 @@ OBJS = $(patsubst %.cpp,$(OBJ_DIR)/%.o,$(SRCS))
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(CFLAGS) -o $(NAME) $(OBJS)
+	$(CC) $(CFLAGS) -o $(NAME) $(OBJS) -I $(INC_DIR)
 
 $(LIB_DIR)_all:
 	$(MAKE) -C $(LIB_DIR)
 
 $(OBJ_DIR)/%.o: %.cpp | $(OBJ_DIR)
 	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@ -I $(INC_DIR)
 
 $(OBJ_DIR):
 	mkdir -p $(OBJ_DIR)
