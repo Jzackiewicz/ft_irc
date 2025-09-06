@@ -2,12 +2,15 @@
 
 #include "s_parsed.hpp"
 #include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 
 class CommandParser
 {
   private:
+	static std::map<const std::string, unsigned int> _commands;
+
 	CommandParser();
 	CommandParser(const CommandParser &);
 	CommandParser &operator=(const CommandParser &);
@@ -15,6 +18,7 @@ class CommandParser
 
 	static std::vector<std::string> _stringTokenize(std::string s, std::string delimeter);
 	static void _findCmdName(s_parsed &parsed);
+	static std::map<const std::string, unsigned int> _initCommands();
 
   public:
 	/**

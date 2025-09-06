@@ -1,6 +1,25 @@
 #include "CommandParser.hpp"
 #include "s_parsed.hpp"
 
+std::map<const std::string, unsigned int> CommandParser::_initCommands()
+{
+	std::map<const std::string, unsigned int> commands;
+	commands["CAP"] = t_parsed::CAP;
+	commands["PASS"] = t_parsed::PASS;
+	commands["NICK"] = t_parsed::NICK;
+	commands["USER"] = t_parsed::USER;
+	commands["JOIN"] = t_parsed::JOIN;
+	commands["TOPIC"] = t_parsed::TOPIC;
+	commands["INVITE"] = t_parsed::INVITE;
+	commands["KICK"] = t_parsed::KICK;
+	commands["MODE"] = t_parsed::MODE;
+	commands["PRIVMSG"] = t_parsed::PRIVMSG;
+
+	return (commands);
+}
+
+std::map<const std::string, unsigned int> CommandParser::_commands = _initCommands();
+
 std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::string delimeter)
 {
 	std::vector<std::string> tokens;
@@ -25,26 +44,10 @@ void CommandParser::_findCmdName(s_parsed &parsed)
 	for (size_t i = 0; i < cmdCall.length(); i++)
 		cmdCall[i] = std::toupper(cmdCall[i]);
 
-	if ("CAP" == cmdCall)
-		parsed.command = t_parsed::CAP;
-	else if ("PASS" == cmdCall)
-		parsed.command = t_parsed::PASS;
-	else if ("NICK" == cmdCall)
-		parsed.command = t_parsed::NICK;
-	else if ("USER" == cmdCall)
-		parsed.command = t_parsed::USER;
-	else if ("JOIN" == cmdCall)
-		parsed.command = t_parsed::JOIN;
-	else if ("TOPIC" == cmdCall)
-		parsed.command = t_parsed::TOPIC;
-	else if ("INVITE" == cmdCall)
-		parsed.command = t_parsed::INVITE;
-	else if ("KICK" == cmdCall)
-		parsed.command = t_parsed::KICK;
-	else if ("MODE" == cmdCall)
-		parsed.command = t_parsed::MODE;
-	else if ("PRIVMSG" == cmdCall)
-		parsed.command = t_parsed::PRIVMSG;
+	if (_commands.count(cmdCall))
+		parsed.command = static_cast<s_parsed::command_e>(_commands[cmdCall]);
+	else
+		parsed.command = s_parsed::NONE;
 }
 
 /**

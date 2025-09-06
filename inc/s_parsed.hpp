@@ -5,7 +5,7 @@
 
 typedef struct s_parsed
 {
-	enum command
+	enum command_e
 	{
 		NONE = 0,
 
@@ -26,5 +26,5 @@ typedef struct s_parsed
 
 	std::string rawInput;
 	std::vector<std::string> tokens;
-	s_parsed::command command;
+	s_parsed::command_e command;
 } t_parsed;
