@@ -30,5 +30,5 @@ class CommandParser
 	 * if no command return raw input, vector of tokens + NONE
 	 *
 	 **/
-	static s_parsed parseInput(std::string cmd);
+	static s_parsed parseInput(int client_fd, std::string cmd);
 };
