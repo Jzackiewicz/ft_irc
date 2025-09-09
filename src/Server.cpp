@@ -172,14 +172,30 @@ bool Server::disconnectClient(int clientIdx, const char* reason)
 	return (true);
 }
 
+#include "../inc/CommandParser.hpp"
+
 void	Server::parseMessage(int fd, const std::string &message)
-{ //BOOKMARK
+{ //TODO
+	std::cout << "Received message from fd " << fd << ": " << message << std::endl;
 	// Placeholder for message parsing logic
 	// This function should handle the parsed message from the client
-	std::cout << "Received message from fd " << fd << ": " << message << std::endl;
+	
+	//PARSING
+	t_parsed parsed_message = CommandParser::parseInput(fd, message);
+	std::cout << "message parsed as: " << parsed_message.command << std::endl;
+	for (unsigned long i = 0; i < parsed_message.tokens.size(); i++)
+	{
+		if (i == 0)
+        	std::cout << "tokens[" << i << "] \033[94m" << parsed_message.tokens[i] << "\033[0m" << std::endl;
+		else
+        	std::cout << "tokens[" << i << "] " << parsed_message.tokens[i] << std::endl;
+	}
+	//EXECUTION
 	// For now, just echo back the message
 	std::string output = message + "\r\n";
+	std::cout << "\033[93mSending to fd " << "<\033[97m" << fd << "\033[93m>: " << message << "\n... \033[0m";
 	send(fd, output.c_str(), output.size(), 0);
+	std::cout << "\033[92mSent!\033[0m" << std::endl;
 }
 
 void Server::start(void)
