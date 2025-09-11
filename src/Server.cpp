@@ -236,3 +236,13 @@ void	Server::stop(void)
 	this->_clients.clear();
 	std::cout << "Server stopped.\n";
 }
+
+Client*	Server::getClientByFd(int fd)
+{
+	for (size_t i = 0; i < this->_clients.size(); ++i)
+	{
+		if (this->_clients[i].getSocketFd() == fd)
+			return (&this->_clients[i]);
+	}
+	return (NULL);
+}

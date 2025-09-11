@@ -23,6 +23,7 @@ class Server
 		bool		handleClient(int clientIdx, fd_set &read_fds);
 		bool		disconnectClient(int clientIdx, const char *reason);
 		void		parseMessage(int fd, const std::string &message);
+		Client*		getClientByFd(int fd);
 
 	public:
 		Server(int argc, char **argv);
