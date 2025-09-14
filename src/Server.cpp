@@ -172,6 +172,7 @@ bool Server::disconnectClient(int clientIdx, const char* reason)
 	return (true);
 }
 
+#include "../inc/CommandExecutor.hpp"
 #include "../inc/CommandParser.hpp"
 
 void	Server::parseMessage(int fd, const std::string &message)
@@ -192,10 +193,12 @@ void	Server::parseMessage(int fd, const std::string &message)
 	}
 	//EXECUTION
 	// For now, just echo back the message
+	CommandExecutor::executeCommand(*this, parsed_message);
+
 	std::string output = message + "\r\n";
-	std::cout << "\033[93mSending to fd " << "<\033[97m" << fd << "\033[93m>: " << message << "\n... \033[0m";
-	send(fd, output.c_str(), output.size(), 0);
-	std::cout << "\033[92mSent!\033[0m" << std::endl;
+	// std::cout << "\033[93mSending to fd " << "<\033[97m" << fd << "\033[93m>: " << message << "\n... \033[0m";
+	// send(fd, output.c_str(), output.size(), 0);
+	// std::cout << "\033[92mSent!\033[0m" << std::endl;
 }
 
 void Server::start(void)
@@ -237,12 +240,12 @@ void	Server::stop(void)
 	std::cout << "Server stopped.\n";
 }
 
-Client*	Server::getClientByFd(int fd)
+Client* Server::getClientByFd(int fd)
 {
-	for (size_t i = 0; i < this->_clients.size(); ++i)
-	{
-		if (this->_clients[i].getSocketFd() == fd)
-			return (&this->_clients[i]);
-	}
-	return (NULL);
-}
+    for (size_t i = 0; i < this->_clients.size(); ++i)
+    {
+        if (this->_clients[i].getSocketFd() == fd)
+            return (&this->_clients[i]);
+    }
+    return (NULL);
+} 

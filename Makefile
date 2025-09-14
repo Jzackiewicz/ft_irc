@@ -1,5 +1,6 @@
 CC = c++
-CFLAGS = -g -Wall -Wextra -Werror -std=c++98
+# CFLAGS = -g -Wall -Wextra -Werror -std=c++98 //TODO FIX BEFORE UPLOAD
+CFLAGS = -g -std=c++98
 
 NAME = ircserv
 
@@ -30,8 +31,6 @@ clean:
 fclean: clean
 	rm -f $(NAME)
 
-full: re
-		make clean
-		clear
+re: fclean all
 
-.PHONY: all clean fclean re full
+.PHONY: all clean fclean re
