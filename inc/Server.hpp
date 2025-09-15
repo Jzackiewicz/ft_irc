@@ -27,6 +27,7 @@ class Server
 	public:
 		Server(int argc, char **argv);
 		~Server(void);
+		Client*     getClientByFd(int fd);
 
 		void start(void);
 		void stop(void);

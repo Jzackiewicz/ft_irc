@@ -1,4 +1,6 @@
 #include "../inc/Server.hpp"
+#include "../inc/CommandExecutor.hpp"
+#include "../inc/CommandParser.hpp"
 #include <iostream>
 #include <sstream>
 #include <netinet/in.h>
@@ -173,13 +175,29 @@ bool Server::disconnectClient(int clientIdx, const char* reason)
 }
 
 void	Server::parseMessage(int fd, const std::string &message)
-{
+{ //TODO
+	std::cout << "Received message from fd " << fd << ": " << message << std::endl;
 	// Placeholder for message parsing logic
 	// This function should handle the parsed message from the client
-	std::cout << "Received message from fd " << fd << ": " << message << std::endl;
+	
+	//PARSING
+	t_parsed parsed_message = CommandParser::parseInput(fd, message);
+	std::cout << "message parsed as: " << parsed_message.command << std::endl;
+	for (unsigned long i = 0; i < parsed_message.tokens.size(); i++)
+	{
+		if (i == 0)
+        	std::cout << "tokens[" << i << "] \033[94m" << parsed_message.tokens[i] << "\033[0m" << std::endl;
+		else
+        	std::cout << "tokens[" << i << "] " << parsed_message.tokens[i] << std::endl;
+	}
+	//EXECUTION
 	// For now, just echo back the message
+	CommandExecutor::executeCommand(*this, parsed_message);
+
 	std::string output = message + "\r\n";
-	send(fd, output.c_str(), output.size(), 0);
+	// std::cout << "\033[93mSending to fd " << "<\033[97m" << fd << "\033[93m>: " << message << "\n... \033[0m";
+	// send(fd, output.c_str(), output.size(), 0);
+	// std::cout << "\033[92mSent!\033[0m" << std::endl;
 }
 
 void Server::start(void)
@@ -220,3 +238,13 @@ void	Server::stop(void)
 	this->_clients.clear();
 	std::cout << "Server stopped.\n";
 }
+
+Client* Server::getClientByFd(int fd)
+{
+    for (size_t i = 0; i < this->_clients.size(); ++i)
+    {
+        if (this->_clients[i].getSocketFd() == fd)
+            return (&this->_clients[i]);
+    }
+    return (NULL);
+} 
