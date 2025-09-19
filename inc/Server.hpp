@@ -6,13 +6,15 @@
 #include <map>
 #include <sys/socket.h>
 #include "Client.hpp"
+#include "Channel.hpp"
 
 class Server
 {
 	private:
-		std::string			_password;
-		int					_port;
-		std::vector<Client>	_clients;
+		std::string				_password;
+		int						_port;
+		std::vector<Client>		_clients;
+		std::vector<Channel>	_channels;
 
 		void		loadPort(char *s);
 		void		loadPassword(char *s);

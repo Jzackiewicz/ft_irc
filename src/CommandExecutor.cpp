@@ -65,11 +65,15 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	<< "joining already exists, if so we see if we can try join it, if not then "
 	<< "we make a new channel and make the user an operator of that channel."
 	<< std::endl;
+
+	// check if channel already exists
+	// if yes then join it
+	// if no then make it
 }
 
 void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
 {
-
+	
 }
 
 void CommandExecutor::_handleInvite(Server &_server, t_parsed &_parsed)

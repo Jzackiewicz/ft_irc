@@ -1,0 +1,48 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   Channel.hpp                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: dbozic <marvin@42.fr>                      +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/09/19 17:58:20 by dbozic            #+#    #+#             */
+/*   Updated: 2025/09/19 17:58:21 by dbozic           ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#pragma once
+#include <string>
+#include "Client.hpp"
+#include <vector>
+
+class Channel
+{
+	private:
+		std::string				_name;
+		std::string				_topic;
+		std::vector<Client*>	_clients;
+		std::vector<Client*>	_operators;
+		int						_user_limit; // 0 = no limit
+		bool					_invite_only;
+		bool					_locked_topic;
+		std::string				_password; // blank = no password
+
+	public:
+		Channel(std::string name, std::string topic, Client *founder);
+		~Channel(void);
+
+		void	joinChannel(Client *client);
+		void	leaveChannel(Client *client);
+		bool	checkIfOperator(Client *client);
+		void	kick(Client *client);
+		void	setTopic(std::string new_topic);
+		void	invite(Client *inviter, Client *to_be_invited);
+		void	enableInviteOnly();
+		void	disableInviteOnly();
+		void	lockTopic();
+		void	unlockTopic();
+		void	makeOperator(Client *client);
+		void	removeOperator(Client *client);
+		void	setUserLimit(int new_user_limit);
+		void	setPassword(std::string new_password);
+};
