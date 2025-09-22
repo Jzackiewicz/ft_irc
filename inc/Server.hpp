@@ -30,6 +30,9 @@ class Server
 		Server(int argc, char **argv);
 		~Server(void);
 		Client*     getClientByFd(int fd);
+		Channel*	getChannelByName(std::string name);
+		void		addChannel(Channel *channel);
+		void		removeChannel(Channel *channel);
 
 		void start(void);
 		void stop(void);

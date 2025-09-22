@@ -248,3 +248,23 @@ Client* Server::getClientByFd(int fd)
     }
     return (NULL);
 } 
+
+Channel* Server::getChannelByName(std::string name)
+{
+	for (size_t i = 0; i < this->_channels.size(); ++i)
+    {
+        if (this->_channels[i].getName() == name)
+            return (&this->_channels[i]);
+    }
+    return (NULL);
+}
+
+void Server::addChannel(Channel *channel)
+{
+	this->_channels.push_back(*channel);
+}
+
+void Server::removeChannel(Channel *channel)
+{
+	//TODO
+}

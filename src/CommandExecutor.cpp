@@ -69,6 +69,20 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	// check if channel already exists
 	// if yes then join it
 	// if no then make it
+	Channel *_channel;
+
+	_channel = _server.getChannelByName(_parsed.tokens[1]);
+	if (_channel)
+	{
+		_channel->joinChannel(currentClient);
+		std::cout << "joined existing channel" << std::endl;
+	}
+	else
+	{
+		Channel new_channel(_parsed.tokens[1], "Empty Topic", currentClient);
+		_server.addChannel(&new_channel);
+		std::cout << "made new channel" << std::endl;
+	}
 }
 
 void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
