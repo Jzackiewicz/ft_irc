@@ -38,8 +38,54 @@ Client *Channel::getClientByName(std::string name)
 
 void	Channel::joinChannel(Client *client)
 {
+	std::string output;
+
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
+	//Send
+	output = ":" + client->getNickname()
+		+ "!" + client->getUsername()
+		+ "@cheese.server JOIN :" + this->_name + "\r\n";
+	
+	std::cout << "SENDING >>" << output << std::endl;
+	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+	
+	output = ":server ";
+	if (this->_topic == "No topic is set")
+	{
+		output = output + "331 " //RPL_NOTOPIC
+		+ client->getNickname() + " " + this->_name
+		+ " :" + "No topic is set\r\n";
+	}
+	else
+	{
+		output = output + "332 " //RPL_TOPIC
+		+ client->getNickname() + " " + this->_name
+		+ " :<" + this->_name + ">\r\n";
+	}
+	std::cout << "SENDING >>" << output << std::endl;
+	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+
+	output = ":server 353 "; // RPL_NAMREPLY
+	output = output + client->getNickname() + " = "
+		+ this->_name + " :";
+	for (size_t i = 0; i < this->_clients.size(); ++i)
+    {
+		if (i != 0)
+			output = output + " ";
+		output = output + this->_clients[i]->getNickname() + "\r\n";
+    }
+	std::cout << "SENDING >>" << output << std::endl;
+	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+	output = ":server 366 " // RPL_ENDOFNAMES
+		+ client->getNickname() + " "
+		+ this->_name + " :End of /NAMES list.\r\n";
+	std::cout << "SENDING >>" << output << std::endl;
+	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+
+	output = "PRIVMSG Jonathan :Welcome to the channel\r\n";
+	std::cout << "SENDING >>" << output << std::endl;
+	send(client->getSocketFd(), output.c_str(), output.size(), 0);
 }
 
 void	Channel::leaveChannel(Client *client)
@@ -56,7 +102,11 @@ void	Channel::leaveChannel(Client *client)
 
 bool	Channel::checkIfOperator(Client *client)
 {
-	//TODO
+	for (size_t i = 0; i < this->_operators.size(); ++i)
+	{
+		if (this->_operators[i]->getUsername() == client->getUsername())
+			return (true);
+	}
 	return (false);
 }
 

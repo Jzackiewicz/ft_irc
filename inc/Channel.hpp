@@ -14,6 +14,8 @@
 #include <string>
 #include "Client.hpp"
 #include <vector>
+#include <sys/socket.h>
+#include <iostream>
 
 class Channel
 {

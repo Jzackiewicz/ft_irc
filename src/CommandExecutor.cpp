@@ -79,9 +79,10 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	}
 	else
 	{
-		Channel new_channel(_parsed.tokens[1], "Empty Topic", currentClient);
+		Channel new_channel(_parsed.tokens[1], "No topic is set", currentClient);
 		_server.addChannel(&new_channel);
 		std::cout << "made new channel" << std::endl;
+		new_channel.joinChannel(currentClient);
 	}
 }
 
