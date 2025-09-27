@@ -22,6 +22,9 @@ typedef struct s_parsed
 		MODE = 9,
 
 		PRIVMSG = 10,
+
+		WHO = 11,
+		QUIT = 12,
 	};
 
 	int client_fd;

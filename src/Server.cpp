@@ -272,5 +272,12 @@ void Server::addChannel(Channel *channel)
 
 void Server::removeChannel(Channel *channel)
 {
-	//TODO
+	for (size_t i = 0; i < this->_channels.size(); ++i)
+    {
+        if (this->_channels[i].getName() == channel->getName())
+		{
+			this->_channels.erase(this->_channels.begin() + i);
+			return ;
+		}
+    }
 }
