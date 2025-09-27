@@ -47,8 +47,11 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 		+ "!" + client->getUsername()
 		+ "@" + server_name + " JOIN :" + this->_name + "\r\n";
 	
-	std::cout << "SENDING >>" << output << std::endl;
+	// std::cout << "SENDING >>" << output << std::endl;
+	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
+		<< "\033[93m>: " << output << "... \033[0m";
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+	std::cout << "\033[92mSent!\033[0m" << std::endl;
 	
 	output = ":" + server_name + " ";
 	if (this->_topic == "No topic is set")
@@ -63,8 +66,10 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 		+ client->getNickname() + " " + this->_name
 		+ " :<" + this->_name + ">\r\n";
 	}
-	std::cout << "SENDING >>" << output << std::endl;
+	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
+		<< "\033[93m>: " << output << "... \033[0m";
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+	std::cout << "\033[92mSent!\033[0m" << std::endl;
 
 	output = ":" + server_name + " 353 "; // RPL_NAMREPLY
 	output = output + client->getNickname() + " = "
@@ -75,18 +80,40 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 			output = output + " ";
 		output = output + this->_clients[i]->getNickname() + "\r\n";
     }
-	std::cout << "SENDING >>" << output << std::endl;
+	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
+		<< "\033[93m>: " << output << "... \033[0m";
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+	std::cout << "\033[92mSent!\033[0m" << std::endl;
 	output = ":" + server_name + " 366 " // RPL_ENDOFNAMES
 		+ client->getNickname() + " "
 		+ this->_name + " :End of /NAMES list.\r\n";
-	std::cout << "SENDING >>" << output << std::endl;
+	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
+		<< "\033[93m>: " << output << "... \033[0m";
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
-
-	// output = "PRIVMSG Jonathan :Welcome to the channel\r\n";
-	// std::cout << "SENDING >>" << output << std::endl;
-	// send(client->getSocketFd(), output.c_str(), output.size(), 0);
+	std::cout << "\033[92mSent!\033[0m" << std::endl;
 }
+
+// void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
+// { //TODO check if cheese.server is a valid server name (variable set in constructor)
+// 	if (_parsed.tokens[1] == "LS")
+// 	{
+// 		std::string message = ":" + _server.getServerName() + " CAP * LS :";
+// 		std::string output = message + "\r\n";
+// 		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
+// 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
+// 		std::cout << "\033[92mSent!\033[0m" << std::endl;
+// 	}
+// 	else if (_parsed.tokens[1] == "END")
+// 	{
+// 		std::string	message = ":cheese.server 001 " 
+// 		+ _server.getClientByFd(_parsed.client_fd)->getNickname()
+// 		+ " :Welcome to " + _server.getServerName() + "!";
+// 		std::string	output = message + "\r\n";
+// 		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
+// 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
+// 		std::cout << "\033[92mSent! CAP Handshake Complete!\033[0m" << std::endl;
+// 	}
+// }
 
 void	Channel::leaveChannel(Client *client)
 {

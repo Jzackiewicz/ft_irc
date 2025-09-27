@@ -63,28 +63,25 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	<< "\033[97m" << currentClient->getUsername()
 	<< "\033[93m used JOIN\033[0m" << std::endl;
 
-	// std::cout << "Here we have to see whether the channel the user is "
-	// << "joining already exists, if so we see if we can try join it, if not then "
-	// << "we make a new channel and make the user an operator of that channel."
-	// << std::endl;
-
-	// check if channel already exists
-	// if yes then join it
-	// if no then make it
 	Channel *_channel;
-
 	_channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (_channel)
 	{
 		_channel->joinChannel(currentClient, _server.getServerName());
-		std::cout << "joined existing channel" << std::endl;
+
+		std::cout << "\033[97m" << currentClient->getNickname() 
+		<< "\033[92m joined an existing channel named \033[97m" << _channel->getName()
+		<< "\033[0m" << std::endl;
 	}
 	else
 	{
 		Channel new_channel(_parsed.tokens[1], "No topic is set", currentClient);
 		_server.addChannel(&new_channel);
-		std::cout << "made new channel" << std::endl;
 		new_channel.joinChannel(currentClient, _server.getServerName());
+
+		std::cout << "\033[97m" << currentClient->getNickname() 
+		<< "\033[92m created a new channel named \033[97m" << new_channel.getName()
+		<< "\033[0m" << std::endl;
 	}
 }
 
