@@ -12,10 +12,10 @@
 
 #pragma once
 #include <string>
-#include "Client.hpp"
 #include <vector>
 #include <sys/socket.h>
 #include <iostream>
+#include "Client.hpp"
 
 class Channel
 {
@@ -34,7 +34,7 @@ class Channel
 		~Channel(void);
 
 		Client*		getClientByName(std::string name);
-		void		joinChannel(Client *client);
+		void		joinChannel(Client *client, std::string server_name);
 		void		leaveChannel(Client *client);
 		bool		checkIfOperator(Client *client);
 		void		kick(Client *client);

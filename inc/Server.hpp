@@ -8,9 +8,11 @@
 #include "Client.hpp"
 #include "Channel.hpp"
 
+
 class Server
 {
 	private:
+		std::string				_name;
 		std::string				_password;
 		int						_port;
 		std::vector<Client>		_clients;
@@ -29,6 +31,7 @@ class Server
 	public:
 		Server(int argc, char **argv);
 		~Server(void);
+		std::string	getServerName();
 		Client*     getClientByFd(int fd);
 		Channel*	getChannelByName(std::string name);
 		void		addChannel(Channel *channel);

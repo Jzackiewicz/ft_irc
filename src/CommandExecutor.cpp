@@ -1,10 +1,10 @@
 #include "CommandExecutor.hpp"
 
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
-{ //TODO check if cheese.server is a valid thing to put in there
+{ //TODO check if cheese.server is a valid server name (variable set in constructor)
 	if (_parsed.tokens[1] == "LS")
 	{
-		std::string message = ":cheese.server CAP * LS :";
+		std::string message = ":" + _server.getServerName() + " CAP * LS :";
 		std::string output = message + "\r\n";
 		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
@@ -12,7 +12,9 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 	}
 	else if (_parsed.tokens[1] == "END")
 	{
-		std::string	message = ":cheese.server 001 tempnick :Welcome to CHEESE!";
+		std::string	message = ":cheese.server 001 " 
+		+ _server.getClientByFd(_parsed.client_fd)->getNickname()
+		+ " :Welcome to " + _server.getServerName() + "!";
 		std::string	output = message + "\r\n";
 		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
@@ -61,10 +63,10 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	<< "\033[97m" << currentClient->getUsername()
 	<< "\033[93m used JOIN\033[0m" << std::endl;
 
-	std::cout << "Here we have to see whether the channel the user is "
-	<< "joining already exists, if so we see if we can try join it, if not then "
-	<< "we make a new channel and make the user an operator of that channel."
-	<< std::endl;
+	// std::cout << "Here we have to see whether the channel the user is "
+	// << "joining already exists, if so we see if we can try join it, if not then "
+	// << "we make a new channel and make the user an operator of that channel."
+	// << std::endl;
 
 	// check if channel already exists
 	// if yes then join it
@@ -74,7 +76,7 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	_channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (_channel)
 	{
-		_channel->joinChannel(currentClient);
+		_channel->joinChannel(currentClient, _server.getServerName());
 		std::cout << "joined existing channel" << std::endl;
 	}
 	else
@@ -82,7 +84,7 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 		Channel new_channel(_parsed.tokens[1], "No topic is set", currentClient);
 		_server.addChannel(&new_channel);
 		std::cout << "made new channel" << std::endl;
-		new_channel.joinChannel(currentClient);
+		new_channel.joinChannel(currentClient, _server.getServerName());
 	}
 }
 

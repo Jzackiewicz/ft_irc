@@ -10,7 +10,7 @@
 #include <errno.h>
 #include <algorithm>
 
-Server::Server(int argc, char **argv)
+Server::Server(int argc, char **argv) : _name("Cheese.server")
 {
 	if (argc != 3)
 	{
@@ -25,6 +25,12 @@ Server::~Server()
 {
 	this->stop();
 }
+
+std::string	Server::getServerName()
+{
+	return(this->_name);
+}
+
 
 int	Server::setNonBlocking(int fd)
 {

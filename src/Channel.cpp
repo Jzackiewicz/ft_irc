@@ -36,7 +36,7 @@ Client *Channel::getClientByName(std::string name)
     return (NULL);
 }
 
-void	Channel::joinChannel(Client *client)
+void	Channel::joinChannel(Client *client, std::string server_name)
 {
 	std::string output;
 
@@ -45,12 +45,12 @@ void	Channel::joinChannel(Client *client)
 	//Send
 	output = ":" + client->getNickname()
 		+ "!" + client->getUsername()
-		+ "@cheese.server JOIN :" + this->_name + "\r\n";
+		+ "@" + server_name + " JOIN :" + this->_name + "\r\n";
 	
 	std::cout << "SENDING >>" << output << std::endl;
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
 	
-	output = ":server ";
+	output = ":" + server_name + " ";
 	if (this->_topic == "No topic is set")
 	{
 		output = output + "331 " //RPL_NOTOPIC
@@ -66,7 +66,7 @@ void	Channel::joinChannel(Client *client)
 	std::cout << "SENDING >>" << output << std::endl;
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
 
-	output = ":server 353 "; // RPL_NAMREPLY
+	output = ":" + server_name + " 353 "; // RPL_NAMREPLY
 	output = output + client->getNickname() + " = "
 		+ this->_name + " :";
 	for (size_t i = 0; i < this->_clients.size(); ++i)
@@ -77,15 +77,15 @@ void	Channel::joinChannel(Client *client)
     }
 	std::cout << "SENDING >>" << output << std::endl;
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
-	output = ":server 366 " // RPL_ENDOFNAMES
+	output = ":" + server_name + " 366 " // RPL_ENDOFNAMES
 		+ client->getNickname() + " "
 		+ this->_name + " :End of /NAMES list.\r\n";
 	std::cout << "SENDING >>" << output << std::endl;
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
 
-	output = "PRIVMSG Jonathan :Welcome to the channel\r\n";
-	std::cout << "SENDING >>" << output << std::endl;
-	send(client->getSocketFd(), output.c_str(), output.size(), 0);
+	// output = "PRIVMSG Jonathan :Welcome to the channel\r\n";
+	// std::cout << "SENDING >>" << output << std::endl;
+	// send(client->getSocketFd(), output.c_str(), output.size(), 0);
 }
 
 void	Channel::leaveChannel(Client *client)
