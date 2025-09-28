@@ -2,21 +2,35 @@
 
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 { //TODO check if cheese.server is a valid server name (variable set in constructor)
+	std::string message;
+	std::string output;
+	
 	if (_parsed.tokens[1] == "LS")
 	{
-		std::string message = ":" + _server.getServerName() + " CAP * LS :";
-		std::string output = message + "\r\n";
-		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
+		message = ":" + _server.getServerName() + " CAP * LS :multi-prefix away-notify extended-join account-notify";
+		output = message + "\r\n";
+		std::cout << "\033[93mSending to fd " << "<\033[97m"
+			<< _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
+		send(_parsed.client_fd, output.c_str(), output.size(), 0);
+		std::cout << "\033[92mSent!\033[0m" << std::endl;
+	}
+	else if (_parsed.tokens[1] == "REQ")
+	{
+		message = "CAP * ACK :multi-prefix away-notify extended-join account-notify";
+		output = message + "\r\n";
+		std::cout << "\033[93mSending to fd " << "<\033[97m"
+			<< _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
 		std::cout << "\033[92mSent!\033[0m" << std::endl;
 	}
 	else if (_parsed.tokens[1] == "END")
 	{
-		std::string	message = ":cheese.server 001 " 
+		message = ":cheese.server 001 " 
 		+ _server.getClientByFd(_parsed.client_fd)->getNickname()
 		+ " :Welcome to " + _server.getServerName() + "!";
-		std::string	output = message + "\r\n";
-		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
+		output = message + "\r\n";
+		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd
+			<< "\033[93m>: " << message << "\n... \033[0m";
 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
 		std::cout << "\033[92mSent! CAP Handshake Complete!\033[0m" << std::endl;
 	}
@@ -73,8 +87,8 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 		_channel->joinChannel(currentClient, _server.getServerName());
 
 		std::cout << "\033[97m" << currentClient->getNickname() 
-		<< "\033[92m joined an existing channel named \033[97m" << _channel->getName()
-		<< "\033[0m" << std::endl;
+		<< "\033[92m joined an existing channel named \033[97m"
+		<< _channel->getChannelName() << "\033[0m" << std::endl;
 	}
 	else
 	{
@@ -86,8 +100,8 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 			new_channel.joinChannel(currentClient, _server.getServerName());
 
 			std::cout << "\033[97m" << currentClient->getNickname() 
-			<< "\033[92m created a new channel named \033[97m" << new_channel.getName()
-			<< "\033[0m" << std::endl;
+			<< "\033[92m created a new channel named \033[97m" 
+			<< new_channel.getChannelName() << "\033[0m" << std::endl;
 		}
 		catch (std::exception &e)
 		{
@@ -124,24 +138,63 @@ void CommandExecutor::_handlePrivmsg(Server &_server, t_parsed &_parsed)
 
 }
 
+//TODO test halloy message "/PING 123 231 321", the server only reads /PING 123
 void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
 {
-	std::cout << "HANDLE PING" << std::endl;
+	std::string output;
+
+	output = "PONG :" + _parsed.tokens[1] + "\r\n";
+	IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
 }
 
 void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 {
-	std::cout << "HANDLE PART" << std::endl;
+
 }
 
+// WHO is requested after joining a channel, it is a request to list members.
 void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 {
-	std::cout << "HANDLE WHO" << std::endl;
+	std::string names_list;
+	std::string	output;
+	Client		*_requestor;
+	Client		*listed_client;
+	Channel		*channel;
+
+	_requestor = _server.getClientByFd(_parsed.client_fd);
+	channel = _server.getChannelByName(_parsed.tokens[1]);
+
+	std::cout << "TEST START" << std::endl;
+	for (size_t i = 0; i < channel->getUserCount(); ++i)
+	{ //TODO URGENT FIND SEG FAULT AND BAD ALLOC IN THIS BLOCK
+		listed_client = channel->getClientByIndex(i);
+		std::cout << "TEST MID1" << std::endl;
+		output = ":" + _server.getServerName() + " 352 "; //RPL_WHOREPLY
+		std::cout << "TEST MID2" << std::endl;
+		output = output	+ _requestor->getNickname() + " " + channel->getChannelName() + " ";
+		std::cout << "TEST MID3" << std::endl;
+		output = output		+ listed_client->getUsername() + " ";
+		std::cout << "TEST MID4" << std::endl;
+		output = output		+ "localhost ";
+		std::cout << "TEST MID5" << std::endl;
+		output = output		+ _server.getServerName() + " " + listed_client->getNickname() + " ";
+		std::cout << "TEST MID6" << std::endl; // THIS LINE IS NEVER REACHED
+		output = output		+ listed_client->getActivity() + " :0 " + listed_client->getRealname();
+		std::cout << "TEST MID7" << std::endl;
+		output = output		+ "\r\n";
+		std::cout << "TEST MID8" << std::endl;
+		IrcUtil::sendWithDebug(_requestor, output);
+		std::cout << "TEST MID9" << std::endl;
+	}
+	std::cout << "TEST END" << std::endl;
+	output = IrcUtil::formOutput(_server.getServerName(), _requestor, "315", // RPL_ENDOFWHO
+		channel->getChannelName(), "End of /WHO list");
+	IrcUtil::sendWithDebug(_requestor, output);
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
-{
-	std::cout << "HANDLE QUIT" << std::endl;
+{ //TODO this is not called when a user QUITs
+
 }
 
 // NOTE: That case should NEVER be called

@@ -2,7 +2,6 @@
 
 #include <string>
 #include <vector>
-//TODO URGENT add parsing for PING, PART, WHO, and QUIT commands
 
 typedef struct s_parsed
 {

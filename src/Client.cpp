@@ -8,10 +8,16 @@
 #include <string>
 #include <errno.h>
 
-Client::Client(int socket_fd): _socket_fd(socket_fd), _is_authenticated(false) {}
+Client::Client(int socket_fd): _socket_fd(socket_fd), _is_authenticated(false),
+	_is_active(true)
+{
+
+}
 
 Client::~Client()
-{}
+{
+
+}
 
 Client::Client(const Client& other)
 	: _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username), _realname(other._realname), _is_authenticated(other._is_authenticated) {}
@@ -50,6 +56,16 @@ const std::string& Client::getRealname() const
 	return (_realname);
 }
 
+std::string Client::getHostname(std::string server_name) const
+{
+	std::string hostname;
+
+	hostname = this->getNickname() + "!"
+		+ this->getUsername() + "@"
+		+ server_name;
+	return (hostname);
+}
+
 void Client::setNickname(const std::string& nickname)
 {
 	_nickname = nickname;
@@ -70,9 +86,26 @@ bool Client::isAuthenticated() const
 	return (_is_authenticated);
 }
 
+std::string Client::getActivity() const
+{
+	if (this->_is_active == true)
+		return ("H");
+	return ("G");
+}
+
 void Client::authenticate()
 {
 	_is_authenticated = true;
+}
+
+void Client::makeActive()
+{
+	this->_is_active = true;
+}
+
+void Client::makeInactive()
+{
+	this->_is_active = false;
 }
 
 void	Client::receiveData(void)

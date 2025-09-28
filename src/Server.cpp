@@ -259,7 +259,7 @@ Channel* Server::getChannelByName(std::string name)
 {
 	for (size_t i = 0; i < this->_channels.size(); ++i)
     {
-        if (this->_channels[i].getName() == name)
+        if (this->_channels[i].getChannelName() == name)
             return (&this->_channels[i]);
     }
     return (NULL);
@@ -274,7 +274,7 @@ void Server::removeChannel(Channel *channel)
 {
 	for (size_t i = 0; i < this->_channels.size(); ++i)
     {
-        if (this->_channels[i].getName() == channel->getName())
+        if (this->_channels[i].getChannelName() == channel->getChannelName())
 		{
 			this->_channels.erase(this->_channels.begin() + i);
 			return ;

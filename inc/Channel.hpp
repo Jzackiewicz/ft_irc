@@ -36,6 +36,9 @@ class Channel
 		~Channel(void);
 
 		Client*		getClientByName(std::string name);
+		Client*		getClientByIndex(size_t index);
+		size_t		getUserCount();
+		std::string getChannelNickList();
 		void		joinChannel(Client *client, std::string server_name);
 		void		leaveChannel(Client *client);
 		bool		checkIfOperator(Client *client);
@@ -50,7 +53,7 @@ class Channel
 		void		removeOperator(Client *client);
 		void		setUserLimit(int new_user_limit);
 		void		setPassword(std::string new_password);
-		std::string	getName(void);
+		std::string	getChannelName(void);
 
 	class BadChannelMask : public std::exception
 	{

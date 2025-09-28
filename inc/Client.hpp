@@ -12,6 +12,7 @@ class Client
 		std::string	_nickname;
 		std::string	_username;
 		std::string	_realname;
+		bool		_is_active;
 		bool		_is_authenticated;
 
 	public:
@@ -27,9 +28,14 @@ class Client
 		const std::string& getNickname() const;
 		const std::string& getUsername() const;
 		const std::string& getRealname() const;
+		std::string getHostname(std::string server_name) const;
 		bool isAuthenticated() const;
+		std::string getActivity() const;
 
 		void authenticate();
+
+		void makeActive();
+		void makeInactive();
 		
 		void receiveData(void);
 

@@ -44,6 +44,29 @@ Client *Channel::getClientByName(std::string name)
     return (NULL);
 }
 
+Client *Channel::getClientByIndex(size_t index)
+{ //TODO WARNING UNSAFE (I think)
+	return (this->_clients[index]);
+}
+
+size_t Channel::getUserCount()
+{
+	return(this->_clients.size());
+}
+
+std::string Channel::getChannelNickList()
+{
+	std::string names_list;
+
+	for (size_t i = 0; i < this->_clients.size(); ++i)
+	{
+		if (i != 0)
+			names_list = names_list + " ";
+		names_list = names_list + " " + this->_clients[i]->getNickname();
+	}
+	return (names_list);
+}
+
 void	Channel::joinChannel(Client *client, std::string server_name)
 {
 	std::string output;
@@ -51,8 +74,7 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
-	output = ":" + client->getNickname() + "!" + client->getUsername()
-		+ "@" + server_name + " JOIN :" + this->_name + "\r\n";
+	output = ":" + client->getHostname(server_name) + " JOIN :" + this->_name + "\r\n";
 	IrcUtil::sendWithDebug(client, output);
 
 	if (this->_topic == "No topic is set")
@@ -67,10 +89,10 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 	}
 	IrcUtil::sendWithDebug(client, output);
 
-	for (size_t i = 0; i < this->_clients.size(); ++i)
-		names_list = names_list + " " + this->_clients[i]->getNickname();
+	// for (size_t i = 0; i < this->_clients.size(); ++i)
+	// 	names_list = names_list + " " + this->_clients[i]->getNickname();
 	output = IrcUtil::formOutput(server_name, client, "353", // RPL_NAMREPLY
-		this->_name, "/NAMES list:" + names_list);
+		this->_name, "/NAMES list: " + this->getChannelNickList());
 	IrcUtil::sendWithDebug(client, output);
 
 	output = IrcUtil::formOutput(server_name, client, "466", // RPL_ENDOFNAMES
@@ -166,7 +188,7 @@ void	Channel::setPassword(std::string new_password)
 	this->_password = new_password;
 }
 
-std::string	Channel::getName(void)
+std::string	Channel::getChannelName(void)
 {
 	return (this->_name);
 }
