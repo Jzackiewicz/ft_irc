@@ -15,7 +15,9 @@
 #include <vector>
 #include <sys/socket.h>
 #include <iostream>
+#include "IrcUtil.hpp"
 #include "Client.hpp"
+#include <exception>
 
 class Channel
 {
@@ -30,7 +32,7 @@ class Channel
 		std::string				_password; // blank = no password
 
 	public:
-		Channel(std::string name, std::string topic, Client *founder);
+		Channel(std::string name, std::string topic, Client *founder, std::string server_name);
 		~Channel(void);
 
 		Client*		getClientByName(std::string name);
@@ -49,4 +51,22 @@ class Channel
 		void		setUserLimit(int new_user_limit);
 		void		setPassword(std::string new_password);
 		std::string	getName(void);
+
+	class BadChannelMask : public std::exception
+	{
+		public:
+			const char *what() const throw();
+	};
+
+	class ChannelFull : public std::exception
+	{
+		public:
+			const char *what() const throw();
+	};
+
+	class ChannelPrivate : public std::exception
+	{
+		public:
+			const char *what() const throw();
+	};
 };

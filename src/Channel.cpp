@@ -12,9 +12,17 @@
 
 #include "../inc/Channel.hpp"
 
-Channel::Channel(std::string name, std::string topic, Client *founder)
-	: _name(name), _topic(topic)
+Channel::Channel(std::string name, std::string topic, Client *founder,
+	std::string server_name) : _name(name), _topic(topic)
 {
+	if (name[0] != '&' && name[0] != '#')
+	{
+		std::string output;
+		output = IrcUtil::formOutput(server_name, founder, "476", //ERR_BADCHANMASK
+			this->_name, "Bad Channel Mask");
+		IrcUtil::sendWithDebug(founder, output);
+		throw (Channel::BadChannelMask());
+	}
 	this->_clients.push_back(founder);
 	this->_operators.push_back(founder);
 }
@@ -39,81 +47,36 @@ Client *Channel::getClientByName(std::string name)
 void	Channel::joinChannel(Client *client, std::string server_name)
 {
 	std::string output;
+	std::string names_list;
 
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
-	//Send
-	output = ":" + client->getNickname()
-		+ "!" + client->getUsername()
+	output = ":" + client->getNickname() + "!" + client->getUsername()
 		+ "@" + server_name + " JOIN :" + this->_name + "\r\n";
-	
-	// std::cout << "SENDING >>" << output << std::endl;
-	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
-		<< "\033[93m>: " << output << "... \033[0m";
-	send(client->getSocketFd(), output.c_str(), output.size(), 0);
-	std::cout << "\033[92mSent!\033[0m" << std::endl;
-	
-	output = ":" + server_name + " ";
+	IrcUtil::sendWithDebug(client, output);
+
 	if (this->_topic == "No topic is set")
 	{
-		output = output + "331 " //RPL_NOTOPIC
-		+ client->getNickname() + " " + this->_name
-		+ " :" + "No topic is set\r\n";
+		output = IrcUtil::formOutput(server_name, client, "331", //RPL_NOTOPIC
+			this->_name, "No topic is set");
 	}
 	else
-	{
-		output = output + "332 " //RPL_TOPIC
-		+ client->getNickname() + " " + this->_name
-		+ " :<" + this->_name + ">\r\n";
+	{	//TODO test this live
+		output = IrcUtil::formOutput(server_name, client, "332", // RPL_TOPIC
+			this->_name, "<" + this->_topic + ">");
 	}
-	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
-		<< "\033[93m>: " << output << "... \033[0m";
-	send(client->getSocketFd(), output.c_str(), output.size(), 0);
-	std::cout << "\033[92mSent!\033[0m" << std::endl;
+	IrcUtil::sendWithDebug(client, output);
 
-	output = ":" + server_name + " 353 "; // RPL_NAMREPLY
-	output = output + client->getNickname() + " = "
-		+ this->_name + " :";
 	for (size_t i = 0; i < this->_clients.size(); ++i)
-    {
-		if (i != 0)
-			output = output + " ";
-		output = output + this->_clients[i]->getNickname() + "\r\n";
-    }
-	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
-		<< "\033[93m>: " << output << "... \033[0m";
-	send(client->getSocketFd(), output.c_str(), output.size(), 0);
-	std::cout << "\033[92mSent!\033[0m" << std::endl;
-	output = ":" + server_name + " 366 " // RPL_ENDOFNAMES
-		+ client->getNickname() + " "
-		+ this->_name + " :End of /NAMES list.\r\n";
-	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
-		<< "\033[93m>: " << output << "... \033[0m";
-	send(client->getSocketFd(), output.c_str(), output.size(), 0);
-	std::cout << "\033[92mSent!\033[0m" << std::endl;
-}
+		names_list = names_list + " " + this->_clients[i]->getNickname();
+	output = IrcUtil::formOutput(server_name, client, "353", // RPL_NAMREPLY
+		this->_name, "/NAMES list:" + names_list);
+	IrcUtil::sendWithDebug(client, output);
 
-// void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
-// { //TODO check if cheese.server is a valid server name (variable set in constructor)
-// 	if (_parsed.tokens[1] == "LS")
-// 	{
-// 		std::string message = ":" + _server.getServerName() + " CAP * LS :";
-// 		std::string output = message + "\r\n";
-// 		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
-// 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
-// 		std::cout << "\033[92mSent!\033[0m" << std::endl;
-// 	}
-// 	else if (_parsed.tokens[1] == "END")
-// 	{
-// 		std::string	message = ":cheese.server 001 " 
-// 		+ _server.getClientByFd(_parsed.client_fd)->getNickname()
-// 		+ " :Welcome to " + _server.getServerName() + "!";
-// 		std::string	output = message + "\r\n";
-// 		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
-// 		send(_parsed.client_fd, output.c_str(), output.size(), 0);
-// 		std::cout << "\033[92mSent! CAP Handshake Complete!\033[0m" << std::endl;
-// 	}
-// }
+	output = IrcUtil::formOutput(server_name, client, "466", // RPL_ENDOFNAMES
+		this->_name, "End of /NAMES list.");
+	IrcUtil::sendWithDebug(client, output);
+}
 
 void	Channel::leaveChannel(Client *client)
 {
@@ -208,3 +171,17 @@ std::string	Channel::getName(void)
 	return (this->_name);
 }
 
+const char *Channel::BadChannelMask::what() const throw()
+{
+	return("Bad Channel Mask");
+}
+
+const char *Channel::ChannelFull::what() const throw()
+{
+	return("Channel is full");
+}
+
+const char *Channel::ChannelPrivate::what() const throw()
+{
+	return("Channel is private");
+}

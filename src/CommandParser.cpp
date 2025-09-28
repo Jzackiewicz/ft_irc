@@ -1,6 +1,8 @@
 #include "CommandParser.hpp"
 #include "s_parsed.hpp"
 
+//TODO URGENT add parsing for PING, PART, WHO, and QUIT commands
+
 std::map<const std::string, unsigned int> CommandParser::_initCommands()
 {
 	std::map<const std::string, unsigned int> commands;

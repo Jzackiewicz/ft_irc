@@ -32,6 +32,7 @@ void CommandExecutor::_handleNick(Server &_server, t_parsed &_parsed)
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
 	
 	currentClient->setNickname(_parsed.tokens[1]);
+
 	std::cout << "\033[93mSet user nickname at fd "
 	<< "<\033[97m" << _parsed.client_fd
 	<< "\033[93m> as \"\033[97m" << _parsed.tokens[1]
@@ -43,12 +44,14 @@ void CommandExecutor::_handleUser(Server &_server, t_parsed &_parsed)
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
 	
 	currentClient->setUsername(_parsed.tokens[1]);
+
 	std::cout << "\033[93mSet user username at fd "
 	<< "<\033[97m" << _parsed.client_fd
 	<< "\033[93m> as \"\033[97m" << _parsed.tokens[1]
 	<< "\033[93m\"\033[0m" << std::endl;
 	
 	currentClient->setRealname(_parsed.tokens[4]);
+
 	std::cout << "\033[93mSet "
 	<< "\033[97m" << currentClient->getUsername()
 	<< "\033[93m's real name as \"\033[97m" << _parsed.tokens[4]
@@ -75,13 +78,24 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	}
 	else
 	{
-		Channel new_channel(_parsed.tokens[1], "No topic is set", currentClient);
-		_server.addChannel(&new_channel);
-		new_channel.joinChannel(currentClient, _server.getServerName());
+		try
+		{
+			Channel new_channel(_parsed.tokens[1], "No topic is set", 
+				currentClient, _server.getServerName());
+			_server.addChannel(&new_channel);
+			new_channel.joinChannel(currentClient, _server.getServerName());
 
-		std::cout << "\033[97m" << currentClient->getNickname() 
-		<< "\033[92m created a new channel named \033[97m" << new_channel.getName()
-		<< "\033[0m" << std::endl;
+			std::cout << "\033[97m" << currentClient->getNickname() 
+			<< "\033[92m created a new channel named \033[97m" << new_channel.getName()
+			<< "\033[0m" << std::endl;
+		}
+		catch (std::exception &e)
+		{
+			std::cerr << "Exception: " << e.what() << std::endl;
+			std::cout << "\033[97m" << currentClient->getNickname() 
+			<< "\033[91m tried to create a new channel but couldn't\033[0m"
+			<< std::endl;
+		}
 	}
 }
 
