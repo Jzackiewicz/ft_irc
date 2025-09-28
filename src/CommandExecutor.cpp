@@ -124,6 +124,26 @@ void CommandExecutor::_handlePrivmsg(Server &_server, t_parsed &_parsed)
 
 }
 
+void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
+{
+	std::cout << "HANDLE PING" << std::endl;
+}
+
+void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
+{
+	std::cout << "HANDLE PART" << std::endl;
+}
+
+void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
+{
+	std::cout << "HANDLE WHO" << std::endl;
+}
+
+void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
+{
+	std::cout << "HANDLE QUIT" << std::endl;
+}
+
 // NOTE: That case should NEVER be called
 void CommandExecutor::_errorNonExistent(Server &_server, t_parsed &_parsed)
 {
@@ -161,6 +181,14 @@ bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 		return (_handleMode(_server, _parsed), true);
 	case s_parsed::PRIVMSG:
 		return (_handlePrivmsg(_server, _parsed), true);
+	case s_parsed::PING:
+		return (_handlePing(_server, _parsed), true);
+	case s_parsed::PART:
+		return (_handlePart(_server, _parsed), true);
+	case s_parsed::WHO:
+		return (_handleWho(_server, _parsed), true);
+	case s_parsed::QUIT:
+		return (_handleQuit(_server, _parsed), true);
 	default:
 		return (_errorNonExistent(_server, _parsed), false);
 	}

@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+//TODO URGENT add parsing for PING, PART, WHO, and QUIT commands
 
 typedef struct s_parsed
 {
@@ -23,8 +24,10 @@ typedef struct s_parsed
 
 		PRIVMSG = 10,
 
-		WHO = 11,
-		QUIT = 12,
+		PING = 11,
+		PART = 12,
+		WHO = 13,
+		QUIT = 14,
 	};
 
 	int client_fd;

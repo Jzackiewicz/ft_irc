@@ -25,6 +25,10 @@ class CommandExecutor
 	static void _handleKick(Server &_server, t_parsed &_parsed);
 	static void _handleMode(Server &_server, t_parsed &_parsed);
 	static void _handlePrivmsg(Server &_server, t_parsed &_parsed);
+	static void _handlePing(Server &_server, t_parsed &_parsed);
+	static void _handlePart(Server &_server, t_parsed &_parsed);
+	static void _handleWho(Server &_server, t_parsed &_parsed);
+	static void _handleQuit(Server &_server, t_parsed &_parsed);
 	static void _errorNonExistent(Server &_server, t_parsed &_parsed);
 
   public:

@@ -16,6 +16,10 @@ std::map<const std::string, unsigned int> CommandParser::_initCommands()
 	commands["KICK"] = t_parsed::KICK;
 	commands["MODE"] = t_parsed::MODE;
 	commands["PRIVMSG"] = t_parsed::PRIVMSG;
+	commands["PING"] = t_parsed::PING;
+	commands["PART"] = t_parsed::PART;
+	commands["WHO"] = t_parsed::WHO;
+	commands["QUIT"] = t_parsed::QUIT;
 
 	return (commands);
 }
