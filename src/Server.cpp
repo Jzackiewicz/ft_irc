@@ -135,7 +135,7 @@ void	Server::acceptPendingConnections(int lfd)
 			close(cfd);
 			continue;
 		}
-		this->_clients.push_back(Client(cfd));
+		this->_clients.push_back(Client(cfd)); // TODO BLAME!!!! THIS SHOULD BE NEW!!
 		std::cout << "Client connected (fd=" << cfd << ")\n";
 	}
 }
