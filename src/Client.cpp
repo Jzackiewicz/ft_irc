@@ -32,6 +32,7 @@ Client& Client::operator=(const Client& other)
 		this->_username = other._username;
 		this->_realname = other._realname;
 		this->_is_authenticated = other._is_authenticated;
+		this->_is_active = other._is_active;
 	}
 	return (*this);
 }
@@ -163,4 +164,15 @@ void Client::cleanup(void)
 	_username.clear();
 	_realname.clear();
 	_is_authenticated = false;
+}
+
+std::ostream &operator << (std::ostream &os, const Client &client)
+{
+	return (os << "Client DEBUG\n"
+		<< "Socket:		" << client.getSocketFd() << "\n"
+		<< "Username:	" << client.getUsername() << "\n"
+		<< "Nickname:	" << client.getNickname() << "\n"
+		<< "Realname:	" << client.getRealname() << "\n"
+		<< "Activity:	" << client.getActivity() << "\n"	
+	);
 }

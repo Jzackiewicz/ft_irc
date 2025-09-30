@@ -178,7 +178,7 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 		output = output		+ "localhost ";
 		std::cout << "TEST MID5" << std::endl;
 		output = output		+ _server.getServerName() + " " + listed_client->getNickname() + " ";
-		std::cout << "TEST MID6" << std::endl; // THIS LINE IS NEVER REACHED
+		std::cout << "TEST MID6" << std::endl; // THIS LINE ^^^
 		output = output		+ listed_client->getActivity() + " :0 " + listed_client->getRealname();
 		std::cout << "TEST MID7" << std::endl;
 		output = output		+ "\r\n";

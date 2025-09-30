@@ -43,3 +43,6 @@ class Client
 		bool hasCompleteLine() const;
 		std::string popLine();
 };
+
+std::ostream &operator << (std::ostream &os, const Client &client);
+
