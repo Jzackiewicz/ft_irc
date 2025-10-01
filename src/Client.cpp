@@ -8,8 +8,8 @@
 #include <string>
 #include <errno.h>
 
-Client::Client(int socket_fd): _socket_fd(socket_fd), _is_authenticated(false),
-	_is_active(true)
+Client::Client(int socket_fd): _socket_fd(socket_fd), _nickname("TESTNICK"), _username("TESTUSER"),
+_realname("TESTNAME"), _is_authenticated(false), _is_active(true)
 {
 
 }
@@ -20,7 +20,11 @@ Client::~Client()
 }
 
 Client::Client(const Client& other)
-	: _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username), _realname(other._realname), _is_authenticated(other._is_authenticated) {}
+	: _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username),
+	_realname(other._realname), _is_authenticated(other._is_authenticated), _is_active(other._is_active)
+{
+
+}
 
 Client& Client::operator=(const Client& other)
 {

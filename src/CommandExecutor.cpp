@@ -165,7 +165,7 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 
 	std::cout << "TEST START" << std::endl;
-	for (size_t i = 0; i < channel->getUserCount(); ++i)
+	for (size_t i = 0; i < channel->getUserCount(); i++)
 	{ //TODO URGENT FIND SEG FAULT AND BAD ALLOC IN THIS BLOCK
 		listed_client = channel->getClientByIndex(i);
 		std::cout << "TEST MID1" << std::endl;

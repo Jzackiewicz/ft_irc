@@ -36,7 +36,7 @@ Channel::~Channel()
 
 Client *Channel::getClientByName(std::string name)
 {
-	for (size_t i = 0; i < this->_clients.size(); ++i)
+	for (size_t i = 0; i < this->_clients.size(); i++)
     {
         if (this->_clients[i]->getUsername() == name)
 			return (this->_clients[i]);
@@ -66,7 +66,7 @@ std::string Channel::getChannelNickList()
 {
 	std::string names_list;
 
-	for (size_t i = 0; i < this->_clients.size(); ++i)
+	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
 		if (i != 0)
 			names_list = names_list + " ";
@@ -110,7 +110,7 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 
 void	Channel::leaveChannel(Client *client)
 {
-	for (size_t i = 0; i < this->_clients.size(); ++i)
+	for (size_t i = 0; i < this->_clients.size(); i++)
     {
         if (this->_clients[i]->getUsername() == client->getUsername())
 		{
@@ -122,7 +122,7 @@ void	Channel::leaveChannel(Client *client)
 
 bool	Channel::checkIfOperator(Client *client)
 {
-	for (size_t i = 0; i < this->_operators.size(); ++i)
+	for (size_t i = 0; i < this->_operators.size(); i++)
 	{
 		if (this->_operators[i]->getUsername() == client->getUsername())
 			return (true);
@@ -175,7 +175,7 @@ void	Channel::removeOperator(Client *client)
 {
 	if (checkIfOperator(client) == true)
 	{
-		for (size_t i = 0; i < this->_operators.size(); ++i)
+		for (size_t i = 0; i < this->_operators.size(); i++)
 		{
 			if (this->_operators[i]->getUsername() == client->getUsername())
 			{

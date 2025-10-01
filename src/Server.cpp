@@ -104,7 +104,7 @@ void	Server::loadClientsFds(int lfd, fd_set &read_fds, int &max_fd)
 	FD_ZERO(&read_fds);
 	FD_SET(lfd, &read_fds);
 	max_fd = lfd;
-	for (size_t i = 0; i < this->_clients.size(); ++i)
+	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
 		FD_SET(this->_clients[i].getSocketFd(), &read_fds);
 		if (this->_clients[i].getSocketFd() > max_fd)
@@ -229,7 +229,7 @@ void Server::start(void)
 		for (size_t i = 0; i < this->_clients.size(); )
 		{
 			if (!handleClient(i, read_fds))
-				++i; // client not deleted
+				++i; // client not deleted << WHAT IS THIS?? //TODO
 		}
 	}
 	close(lfd);
@@ -237,7 +237,7 @@ void Server::start(void)
 
 void	Server::stop(void)
 {
-	for (size_t i = 0; i < this->_clients.size(); ++i)
+	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
 		this->_clients[i].cleanup();
 	}
@@ -247,7 +247,7 @@ void	Server::stop(void)
 
 Client* Server::getClientByFd(int fd)
 {
-    for (size_t i = 0; i < this->_clients.size(); ++i)
+    for (size_t i = 0; i < this->_clients.size(); i++)
     {
         if (this->_clients[i].getSocketFd() == fd)
             return (&this->_clients[i]);
@@ -257,7 +257,7 @@ Client* Server::getClientByFd(int fd)
 
 Channel* Server::getChannelByName(std::string name)
 {
-	for (size_t i = 0; i < this->_channels.size(); ++i)
+	for (size_t i = 0; i < this->_channels.size(); i++)
     {
         if (this->_channels[i].getChannelName() == name)
             return (&this->_channels[i]);
@@ -272,7 +272,7 @@ void Server::addChannel(Channel *channel)
 
 void Server::removeChannel(Channel *channel)
 {
-	for (size_t i = 0; i < this->_channels.size(); ++i)
+	for (size_t i = 0; i < this->_channels.size(); i++)
     {
         if (this->_channels[i].getChannelName() == channel->getChannelName())
 		{
