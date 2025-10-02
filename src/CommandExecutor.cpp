@@ -10,21 +10,12 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 		message = ":" + _server.getServerName() + " CAP * LS :multi-prefix away-notify extended-join account-notify";
 		output = message + "\r\n";
 		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
-		// std::cout << "\033[93mSending to fd " << "<\033[97m"
-			// << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
-		// send(_parsed.client_fd, output.c_str(), output.size(), 0);
-		// std::cout << "\033[92mSent!\033[0m" << std::endl;
 	}
 	else if (_parsed.tokens[1] == "REQ")
 	{
 		message = "CAP * ACK :multi-prefix away-notify extended-join account-notify";
 		output = message + "\r\n";
 		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
-
-		// std::cout << "\033[93mSending to fd " << "<\033[97m"
-		// 	<< _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
-		// send(_parsed.client_fd, output.c_str(), output.size(), 0);
-		// std::cout << "\033[92mSent!\033[0m" << std::endl;
 	}
 	else if (_parsed.tokens[1] == "END")
 	{
@@ -33,10 +24,6 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 		+ " :Welcome to " + _server.getServerName() + "!";
 		output = message + "\r\n";
 		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
-		// std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd
-			// << "\033[93m>: " << message << "\n... \033[0m";
-		// send(_parsed.client_fd, output.c_str(), output.size(), 0);
-		// std::cout << "\033[92mSent! CAP Handshake Complete!\033[0m" << std::endl;
 	}
 }
 

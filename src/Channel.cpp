@@ -91,13 +91,12 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 	}
 	IrcUtil::sendWithDebug(client, output);
 
-	// for (size_t i = 0; i < this->_clients.size(); ++i)
-	// 	names_list = names_list + " " + this->_clients[i]->getNickname();
-	output = IrcUtil::formOutput(server_name, client, "353", // RPL_NAMREPLY
-		this->_name, "/NAMES list: " + this->getChannelNickList());
+	names_list = this->getChannelNickList();
+	output = ":" + server_name + " 353 " + client->getNickname() + " = "
+		+ this->_name + " :" + names_list + "\r\n";
 	IrcUtil::sendWithDebug(client, output);
 
-	output = IrcUtil::formOutput(server_name, client, "466", // RPL_ENDOFNAMES
+	output = IrcUtil::formOutput(server_name, client, "366", // RPL_ENDOFNAMES
 		this->_name, "End of /NAMES list.");
 	IrcUtil::sendWithDebug(client, output);
 }

@@ -262,7 +262,6 @@ Channel* Server::getChannelByName(std::string name)
 		return (NULL);
 	for (size_t i = 0; i < this->_channels.size(); i++)
     {
-		std::cout << this->_channels[i]->getChannelName() << std::endl;
         if (this->_channels[i]->getChannelName() == name)
             return (this->_channels[i]);
     }
