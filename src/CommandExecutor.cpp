@@ -19,7 +19,7 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 	}
 	else if (_parsed.tokens[1] == "END")
 	{
-		message = ":cheese.server 001 " 
+		message = ":" + _server.getServerName() + " 001 "
 		+ _server.getClientByFd(_parsed.client_fd)->getNickname()
 		+ " :Welcome to " + _server.getServerName() + "!";
 		output = message + "\r\n";
@@ -169,8 +169,11 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 			+ _requestor->getNickname() + " " + channel->getChannelName() + " "
 			+ listed_client->getUsername() + " " + "localhost "
 			+ _server.getServerName() + " " + listed_client->getNickname() + " "
-			+ listed_client->getActivity() + " :0 " + listed_client->getRealname()
-			+ "\r\n";
+			+ listed_client->getActivity();
+		// if (channel->checkIfOperator(listed_client) == true)
+		// 	output = output + "@"; TODO you have to have a MODE command to set operators
+		//								before displaying them as operators
+		output = output + " :0 " + listed_client->getRealname() + "\r\n";
 		IrcUtil::sendWithDebug(_requestor, output);
 	}
 	output = IrcUtil::formOutput(_server.getServerName(), _requestor, "315", // RPL_ENDOFWHO
