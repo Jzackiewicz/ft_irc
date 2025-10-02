@@ -15,8 +15,8 @@ class Server
 		std::string				_name;
 		std::string				_password;
 		int						_port;
-		std::vector<Client>		_clients;
-		std::vector<Channel>	_channels;
+		std::vector<Client*>	_clients;
+		std::vector<Channel*>	_channels;
 
 		void		loadPort(char *s);
 		void		loadPassword(char *s);

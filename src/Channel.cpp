@@ -35,7 +35,7 @@ Channel::~Channel()
 //TODO have the functions that can fail return something to indicate failure
 
 Client *Channel::getClientByName(std::string name)
-{
+{ //TODO this is redundant thansk to getClientByFd
 	for (size_t i = 0; i < this->_clients.size(); i++)
     {
         if (this->_clients[i]->getUsername() == name)
@@ -45,20 +45,14 @@ Client *Channel::getClientByName(std::string name)
 }
 
 Client *Channel::getClientByIndex(size_t index)
-{ //TODO WARNING UNSAFE (I think)
-	if (index >= _clients.size())
-	{
-		std::cout << "GETCLIENTBYINDEX FAIL" << std::endl;
+{
+	if (this->_clients.empty() || index >= _clients.size())
 		return (NULL);
-	}
-	std::cout << "GETCLIENTBYINDEX SUCCESS at index: " << index << std::endl;
-	std::cout << *(this->_clients[index]) << std::endl;
 	return (this->_clients[index]);
 }
 
 size_t Channel::getUserCount()
 {
-	std::cout << "GETUSERCOUNT FOUND " << this->_clients.size() << std::endl;
 	return(this->_clients.size());
 }
 

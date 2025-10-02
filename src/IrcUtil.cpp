@@ -23,8 +23,8 @@ IrcUtil::~IrcUtil()
 
 void	IrcUtil::sendWithDebug(Client *client, std::string output)
 {
-	std::cout << "\033[93mSending to fd " << "<\033[97m" << client->getSocketFd()
-		<< "\033[93m>: " << output << "... \033[0m";
+	std::cout << "\033[95mSending to fd " << "<\033[97m" << client->getSocketFd()
+		<< "\033[95m>:\033[93m" << output << "... \033[0m";
 	send(client->getSocketFd(), output.c_str(), output.size(), 0);
 	std::cout << "\033[92mSent!\033[0m" << std::endl;
 }

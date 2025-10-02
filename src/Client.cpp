@@ -177,6 +177,6 @@ std::ostream &operator << (std::ostream &os, const Client &client)
 		<< "Username:	" << client.getUsername() << "\n"
 		<< "Nickname:	" << client.getNickname() << "\n"
 		<< "Realname:	" << client.getRealname() << "\n"
-		<< "Activity:	" << client.getActivity() << "\n"	
+		<< "Activity:	" << client.getActivity()	
 	);
 }

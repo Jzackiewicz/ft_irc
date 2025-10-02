@@ -9,19 +9,22 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 	{
 		message = ":" + _server.getServerName() + " CAP * LS :multi-prefix away-notify extended-join account-notify";
 		output = message + "\r\n";
-		std::cout << "\033[93mSending to fd " << "<\033[97m"
-			<< _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
-		send(_parsed.client_fd, output.c_str(), output.size(), 0);
-		std::cout << "\033[92mSent!\033[0m" << std::endl;
+		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
+		// std::cout << "\033[93mSending to fd " << "<\033[97m"
+			// << _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
+		// send(_parsed.client_fd, output.c_str(), output.size(), 0);
+		// std::cout << "\033[92mSent!\033[0m" << std::endl;
 	}
 	else if (_parsed.tokens[1] == "REQ")
 	{
 		message = "CAP * ACK :multi-prefix away-notify extended-join account-notify";
 		output = message + "\r\n";
-		std::cout << "\033[93mSending to fd " << "<\033[97m"
-			<< _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
-		send(_parsed.client_fd, output.c_str(), output.size(), 0);
-		std::cout << "\033[92mSent!\033[0m" << std::endl;
+		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
+
+		// std::cout << "\033[93mSending to fd " << "<\033[97m"
+		// 	<< _parsed.client_fd << "\033[93m>: " << message << "\n... \033[0m";
+		// send(_parsed.client_fd, output.c_str(), output.size(), 0);
+		// std::cout << "\033[92mSent!\033[0m" << std::endl;
 	}
 	else if (_parsed.tokens[1] == "END")
 	{
@@ -29,10 +32,11 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 		+ _server.getClientByFd(_parsed.client_fd)->getNickname()
 		+ " :Welcome to " + _server.getServerName() + "!";
 		output = message + "\r\n";
-		std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd
-			<< "\033[93m>: " << message << "\n... \033[0m";
-		send(_parsed.client_fd, output.c_str(), output.size(), 0);
-		std::cout << "\033[92mSent! CAP Handshake Complete!\033[0m" << std::endl;
+		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
+		// std::cout << "\033[93mSending to fd " << "<\033[97m" << _parsed.client_fd
+			// << "\033[93m>: " << message << "\n... \033[0m";
+		// send(_parsed.client_fd, output.c_str(), output.size(), 0);
+		// std::cout << "\033[92mSent! CAP Handshake Complete!\033[0m" << std::endl;
 	}
 }
 
@@ -94,14 +98,14 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	{
 		try
 		{
-			Channel new_channel(_parsed.tokens[1], "No topic is set", 
+			Channel *new_channel = new Channel(_parsed.tokens[1], "No topic is set", 
 				currentClient, _server.getServerName());
-			_server.addChannel(&new_channel);
-			new_channel.joinChannel(currentClient, _server.getServerName());
+			_server.addChannel(new_channel);
+			new_channel->joinChannel(currentClient, _server.getServerName());
 
 			std::cout << "\033[97m" << currentClient->getNickname() 
 			<< "\033[92m created a new channel named \033[97m" 
-			<< new_channel.getChannelName() << "\033[0m" << std::endl;
+			<< new_channel->getChannelName() << "\033[0m" << std::endl;
 		}
 		catch (std::exception &e)
 		{
@@ -164,29 +168,24 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 	_requestor = _server.getClientByFd(_parsed.client_fd);
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 
-	std::cout << "TEST START" << std::endl;
-	for (size_t i = 0; i < channel->getUserCount(); i++)
-	{ //TODO URGENT FIND SEG FAULT AND BAD ALLOC IN THIS BLOCK
-		listed_client = channel->getClientByIndex(i);
-		std::cout << "TEST MID1" << std::endl;
-		output = ":" + _server.getServerName() + " 352 "; //RPL_WHOREPLY
-		std::cout << "TEST MID2" << std::endl;
-		output = output	+ _requestor->getNickname() + " " + channel->getChannelName() + " ";
-		std::cout << "TEST MID3" << std::endl;
-		output = output		+ listed_client->getUsername() + " ";
-		std::cout << "TEST MID4" << std::endl;
-		output = output		+ "localhost ";
-		std::cout << "TEST MID5" << std::endl;
-		output = output		+ _server.getServerName() + " " + listed_client->getNickname() + " ";
-		std::cout << "TEST MID6" << std::endl; // THIS LINE ^^^
-		output = output		+ listed_client->getActivity() + " :0 " + listed_client->getRealname();
-		std::cout << "TEST MID7" << std::endl;
-		output = output		+ "\r\n";
-		std::cout << "TEST MID8" << std::endl;
-		IrcUtil::sendWithDebug(_requestor, output);
-		std::cout << "TEST MID9" << std::endl;
+	if (!channel)
+	{
+		std::cout << "\033[97m" << _requestor->getNickname() 
+			<< "\033[91m requested WHO for a channel that doesn't exist\033[0m"
+			<< std::endl;
+		return ;
 	}
-	std::cout << "TEST END" << std::endl;
+	for (size_t i = 0; i < channel->getUserCount(); i++)
+	{
+		listed_client = channel->getClientByIndex(i);
+		output = ":" + _server.getServerName() + " 352 " //RPL_WHOREPLY
+			+ _requestor->getNickname() + " " + channel->getChannelName() + " "
+			+ listed_client->getUsername() + " " + "localhost "
+			+ _server.getServerName() + " " + listed_client->getNickname() + " "
+			+ listed_client->getActivity() + " :0 " + listed_client->getRealname()
+			+ "\r\n";
+		IrcUtil::sendWithDebug(_requestor, output);
+	}
 	output = IrcUtil::formOutput(_server.getServerName(), _requestor, "315", // RPL_ENDOFWHO
 		channel->getChannelName(), "End of /WHO list");
 	IrcUtil::sendWithDebug(_requestor, output);

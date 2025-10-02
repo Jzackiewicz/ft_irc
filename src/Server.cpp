@@ -106,9 +106,9 @@ void	Server::loadClientsFds(int lfd, fd_set &read_fds, int &max_fd)
 	max_fd = lfd;
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
-		FD_SET(this->_clients[i].getSocketFd(), &read_fds);
-		if (this->_clients[i].getSocketFd() > max_fd)
-			max_fd = this->_clients[i].getSocketFd();
+		FD_SET(this->_clients[i]->getSocketFd(), &read_fds);
+		if (this->_clients[i]->getSocketFd() > max_fd)
+			max_fd = this->_clients[i]->getSocketFd();
 	}
 }
 
@@ -116,6 +116,7 @@ void	Server::acceptPendingConnections(int lfd)
 {
 	sockaddr_in	client_addr;
 	socklen_t	client_len;
+	Client		*temp_client;
 	int			cfd;
 
 	while (true)
@@ -135,24 +136,25 @@ void	Server::acceptPendingConnections(int lfd)
 			close(cfd);
 			continue;
 		}
-		this->_clients.push_back(Client(cfd)); // TODO BLAME!!!! THIS SHOULD BE NEW!!
+		temp_client = new Client(cfd);
+		this->_clients.push_back(temp_client); // TODO check
 		std::cout << "Client connected (fd=" << cfd << ")\n";
 	}
 }
 
 bool	Server::handleClient(int clientIdx, fd_set &read_fds)
 {
-	Client &cl = this->_clients[clientIdx];
-	int fd = cl.getSocketFd();
+	Client *cl = this->_clients[clientIdx];
+	int fd = cl->getSocketFd();
 
 	if (!FD_ISSET(fd, &read_fds))
 		return (false); // No data to read for this client
 	try
 	{
-		cl.receiveData();
-		while (cl.hasCompleteLine())
+		cl->receiveData();
+		while (cl->hasCompleteLine())
 		{
-			std::string message = cl.popLine();
+			std::string message = cl->popLine();
 			this->parseMessage(fd, message);
 		}
 		return (false);
@@ -170,22 +172,21 @@ bool Server::disconnectClient(int clientIdx, const char* reason)
 	
 	if (clientIdx < 0 || static_cast<size_t>(clientIdx) >= this->_clients.size())
 		return (false);
-	fd = this->_clients[clientIdx].getSocketFd();
+	fd = this->_clients[clientIdx]->getSocketFd();
 	if (!reason || !*reason)
 		std::cout << "Disconnecting client (fd=" << fd << ")\n";
 	else
 		std::cout << "Disconnecting client (fd=" << fd << "): " << reason << "\n";
-	this->_clients[clientIdx].cleanup();
+	this->_clients[clientIdx]->cleanup();
 	this->_clients.erase(this->_clients.begin() + clientIdx);
 	return (true);
 }
 
 void	Server::parseMessage(int fd, const std::string &message)
 { //TODO
-	std::cout << "Received message from fd " << fd << ": " << message << std::endl;
-	// Placeholder for message parsing logic
-	// This function should handle the parsed message from the client
-	
+	std::cout << "\033[96mRecieved from fd " << "<\033[97m"
+		<< fd << "\033[96m>:\033[93m" << message << "\033[0m" << std::endl;
+
 	//PARSING
 	t_parsed parsed_message = CommandParser::parseInput(fd, message);
 	std::cout << "message parsed as: " << parsed_message.command << std::endl;
@@ -206,7 +207,7 @@ void	Server::parseMessage(int fd, const std::string &message)
 	// std::cout << "\033[92mSent!\033[0m" << std::endl;
 }
 
-void Server::start(void)
+void Server:: start(void)
 {
 	int     lfd;
 	fd_set  read_fds;
@@ -239,7 +240,7 @@ void	Server::stop(void)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
-		this->_clients[i].cleanup();
+		this->_clients[i]->cleanup();
 	}
 	this->_clients.clear();
 	std::cout << "Server stopped.\n";
@@ -249,32 +250,35 @@ Client* Server::getClientByFd(int fd)
 {
     for (size_t i = 0; i < this->_clients.size(); i++)
     {
-        if (this->_clients[i].getSocketFd() == fd)
-            return (&this->_clients[i]);
+        if (this->_clients[i]->getSocketFd() == fd)
+            return (this->_clients[i]);
     }
     return (NULL);
 } 
 
 Channel* Server::getChannelByName(std::string name)
 {
+	if (this->_channels.empty())
+		return (NULL);
 	for (size_t i = 0; i < this->_channels.size(); i++)
     {
-        if (this->_channels[i].getChannelName() == name)
-            return (&this->_channels[i]);
+		std::cout << this->_channels[i]->getChannelName() << std::endl;
+        if (this->_channels[i]->getChannelName() == name)
+            return (this->_channels[i]);
     }
     return (NULL);
 }
 
 void Server::addChannel(Channel *channel)
 {
-	this->_channels.push_back(*channel);
+	this->_channels.push_back(channel);
 }
 
 void Server::removeChannel(Channel *channel)
 {
 	for (size_t i = 0; i < this->_channels.size(); i++)
     {
-        if (this->_channels[i].getChannelName() == channel->getChannelName())
+        if (this->_channels[i]->getChannelName() == channel->getChannelName())
 		{
 			this->_channels.erase(this->_channels.begin() + i);
 			return ;
