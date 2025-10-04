@@ -32,6 +32,8 @@ std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::stri
 
 	while ((pos = s.find(delimeter)) != std::string::npos && pos != s.length() - 1)
 	{
+		if (s[0] == ':')
+			break;
 		token = s.substr(0, pos);
 		tokens.push_back(token);
 		s.erase(0, pos + delimeter.length());
