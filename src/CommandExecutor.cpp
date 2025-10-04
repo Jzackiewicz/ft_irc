@@ -80,6 +80,7 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 		std::cout << "\033[97m" << currentClient->getNickname() 
 		<< "\033[92m joined an existing channel named \033[97m"
 		<< _channel->getChannelName() << "\033[0m" << std::endl;
+		_channel->broadcastJoin(currentClient, _server.getServerName());
 	}
 	else
 	{
@@ -140,7 +141,27 @@ void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
 
 void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 {
+	Client		*parting_client;
+	Channel		*channel_to_leave;
+	std::string	parting_message;
 
+	parting_client = _server.getClientByFd(_parsed.client_fd);
+	channel_to_leave = _server.getChannelByName(_parsed.tokens[1]);
+	if (!channel_to_leave)
+	{
+		std::cout << "\033[97m" << parting_client->getNickname() 
+			<< "\033[91m tried to leave a channel that doesn't exist\033[0m"
+			<< std::endl;
+		return ;
+	}
+	for (size_t i = 2; i < _parsed.tokens.size(); i++)
+	{
+		parting_message += _parsed.tokens[i];
+		if (i != _parsed.tokens.size() - 1)
+			parting_message += " ";
+	}
+	channel_to_leave->broadcastPart(parting_client, _server.getServerName(), parting_message);
+	channel_to_leave->leaveChannel(parting_client);
 }
 
 // WHO is requested after joining a channel, it is a request to list members.
@@ -177,7 +198,7 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 		IrcUtil::sendWithDebug(_requestor, output);
 	}
 	output = IrcUtil::formOutput(_server.getServerName(), _requestor, "315", // RPL_ENDOFWHO
-		channel->getChannelName(), "End of /WHO list");
+		channel->getChannelName(), "End of WHO list");
 	IrcUtil::sendWithDebug(_requestor, output);
 }
 

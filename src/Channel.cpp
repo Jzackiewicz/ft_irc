@@ -194,6 +194,34 @@ std::string	Channel::getChannelName(void)
 	return (this->_name);
 }
 
+/* void Channel::broadcastToAll(Client *_sender, std::string message)
+{
+
+} */
+
+void Channel::broadcastJoin(Client *_sender, std::string server_name)
+{
+	std::string output;
+
+	output = ":" + _sender->getHostname(server_name)
+		+ " JOIN :" + this->_name + "\r\n";
+	for (size_t i = 0; i < this->_clients.size(); i++)
+	{
+		if (this->_clients[i] != _sender)
+			IrcUtil::sendWithDebug(_clients[i], output);
+	}
+}
+
+void Channel::broadcastPart(Client *_sender, std::string server_name, std::string message)
+{
+	std::string output;
+
+	output = ":" + _sender->getHostname(server_name) + " PART " + this->_name
+	+ " " + message + "\r\n";
+	for (size_t i = 0; i < this->_clients.size(); i++)
+		IrcUtil::sendWithDebug(_clients[i], output);
+}
+
 const char *Channel::BadChannelMask::what() const throw()
 {
 	return("Bad Channel Mask");

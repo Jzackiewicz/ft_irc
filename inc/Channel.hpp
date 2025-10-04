@@ -55,6 +55,9 @@ class Channel
 		void		setPassword(std::string new_password);
 		std::string	getChannelName(void);
 
+		void		broadcastJoin(Client *_sender, std::string server_name);
+		void 		broadcastPart(Client *_sender, std::string server_name, std::string message);
+
 	class BadChannelMask : public std::exception
 	{
 		public:
