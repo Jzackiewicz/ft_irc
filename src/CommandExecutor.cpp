@@ -97,7 +97,7 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 			std::cout << "\033[97m" << currentClient->getNickname() 
 			<< "\033[92m created a new channel named \033[97m" 
 			<< new_channel->getChannelName() << "\033[0m" << std::endl;
-			new_channel->makeOperator(currentClient);
+			new_channel->makeOperator(currentClient, NULL, _server.getServerName());
 		}
 		catch (std::exception &e)
 		{
@@ -124,10 +124,34 @@ void CommandExecutor::_handleKick(Server &_server, t_parsed &_parsed)
 
 }
 
+static void	badModeInput(std::string requester_nickname)
+{
+	std::cout << "\033[97m" << requester_nickname
+	<< "\033[91m used MODE incorrectly\033[0m"
+	<< std::endl;
+}
 // MODE requires the inclusion of i (channel), t, k, o, l
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
-{
+{ //TODO add i, t, k, and l functionality
+	Client		*requester;
+	Channel		*channel;
 
+	requester = _server.getClientByFd(_parsed.client_fd);
+	if (_parsed.tokens.size() < 4)
+		return badModeInput(requester->getNickname());
+	channel = _server.getChannelByName(_parsed.tokens[1]);
+	if (!channel)
+		return badModeInput(requester->getNickname());
+	if (_parsed.tokens[2] == "-o" || _parsed.tokens[2] == "+o")
+	{
+		Client	*target = channel->getClientByName(_parsed.tokens[3]);
+
+		if (_parsed.tokens[2][0] == '+')
+			return channel->makeOperator(target, requester, _server.getServerName());
+		if (_parsed.tokens[2][0] == '-')
+			return channel->removeOperator(target, requester, _server.getServerName());
+	}
+	return badModeInput(requester->getNickname());
 }
 
 void CommandExecutor::_handlePrivmsg(Server &_server, t_parsed &_parsed)
@@ -174,16 +198,16 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 {
 	std::string names_list;
 	std::string	output;
-	Client		*_requestor;
+	Client		*_requester;
 	Client		*listed_client;
 	Channel		*channel;
 
-	_requestor = _server.getClientByFd(_parsed.client_fd);
+	_requester = _server.getClientByFd(_parsed.client_fd);
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 
 	if (!channel)
 	{
-		std::cout << "\033[97m" << _requestor->getNickname() 
+		std::cout << "\033[97m" << _requester->getNickname() 
 			<< "\033[91m requested WHO for a channel that doesn't exist\033[0m"
 			<< std::endl;
 		return ;
@@ -192,18 +216,18 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 	{
 		listed_client = channel->getClientByIndex(i);
 		output = ":" + _server.getServerName() + " 352 " //RPL_WHOREPLY
-			+ _requestor->getNickname() + " " + channel->getChannelName() + " "
+			+ _requester->getNickname() + " " + channel->getChannelName() + " "
 			+ listed_client->getUsername() + " " + "localhost "
 			+ _server.getServerName() + " " + listed_client->getNickname() + " "
 			+ listed_client->getActivity();
 		if (channel->checkIfOperator(listed_client) == true)
 			output = output + "@";
 		output = output + " :0 " + listed_client->getRealname() + "\r\n";
-		IrcUtil::sendWithDebug(_requestor, output);
+		IrcUtil::sendWithDebug(_requester, output);
 	}
-	output = IrcUtil::formOutput(_server.getServerName(), _requestor, "315", // RPL_ENDOFWHO
+	output = IrcUtil::formOutput(_server.getServerName(), _requester, "315", // RPL_ENDOFWHO
 		channel->getChannelName(), "End of WHO list");
-	IrcUtil::sendWithDebug(_requestor, output);
+	IrcUtil::sendWithDebug(_requester, output);
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)

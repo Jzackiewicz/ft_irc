@@ -37,7 +37,7 @@ Client *Channel::getClientByName(std::string name)
 { //TODO this is redundant thanks to getClientByFd
 	for (size_t i = 0; i < this->_clients.size(); i++)
     {
-        if (this->_clients[i]->getUsername() == name)
+        if (this->_clients[i]->getNickname() == name)
 			return (this->_clients[i]);
     }
     return (NULL);
@@ -159,40 +159,89 @@ void	Channel::unlockTopic()
 	this->_locked_topic = false;
 }
 
-void	Channel::makeOperator(Client *_client)
+void	Channel::makeOperator(Client *_target, Client *_requester, std::string _server_name)
 {
-	if (this->checkIfOperator(_client) == false)
+	if (this->checkIfOperator(_target) == false
+		&& !_requester || this->checkIfOperator(_requester) == true)
 	{
 		std::string output;
 
-		output = ":" + _client->getNickname() + " MODE " + this->_name
-			+ " +o " +_client->getNickname() + "\r\n";
-		IrcUtil::sendWithDebug(_client, output);
-		this->_operators.push_back(_client);
-		std::cout << "\033[97m" << _client->getNickname() 
-		<< "\033[92m Became a channel operator for \033[97m" + this->_name
-		<< + "\033[0m" << std::endl;
+		output = ":" + _target->getHostname(_server_name) + " MODE " + this->_name
+			+ " +o " +_target->getNickname() + "\r\n";
+		for (size_t i = 0; i < this->_clients.size(); i++)
+			IrcUtil::sendWithDebug(_clients[i], output);
+		this->_operators.push_back(_target);
+		if (!_requester)
+		{
+			std::cout << "\033[97m" << _target->getNickname()
+			<< "\033[92m became operator by default for the channel \033[97m"
+			<< this->_name << "\033[0m" << std::endl;
+			return ;
+		}
+		std::cout << "\033[97m" << _requester->getNickname()
+		<< "\033[92m gave \033[97m" << _target->getNickname()
+		<< "\033[92m operator rights for the channel \033[97m"
+		<< this->_name << "\033[0m" << std::endl;
+	}
+	else if (this->checkIfOperator(_target) == true
+		&&this->checkIfOperator(_requester) == true)
+	{
+		std::cout << "\033[97m" << _requester->getNickname()
+		<< "\033[91m tried to give operator rights to \033[97m"
+		<< _target->getNickname() << "\033[91m but \033[97m"
+		<< _target->getNickname() 
+		<< "\033[91m already had operator rights\033[0m" << std::endl;
 	}
 	else
 	{
-			std::cout << "\033[97m" << _client->getNickname() 
-			<< "\033[91m tried to become an operator while already having op status\033[0m"
-			<< std::endl;
+		std::cout << "\033[97m" << _requester->getNickname() 
+		<< "\033[91m tried to make \033[97m" << _target->getNickname()
+		<< "\033[91m an operator, but didn't have operator rights\033[0m"
+		<< std::endl;
 	}
 }
 
-void	Channel::removeOperator(Client *client)
+void	Channel::removeOperator(Client *_target, Client *_requester, std::string _server_name)
 {
-	if (checkIfOperator(client) == true)
+	if (this->checkIfOperator(_target) == true
+		&& this->checkIfOperator(_requester) == true)
 	{
+		std::string output;
+
 		for (size_t i = 0; i < this->_operators.size(); i++)
 		{
-			if (this->_operators[i]->getUsername() == client->getUsername())
+			if (this->_operators[i]->getUsername() == _target->getUsername())
 			{
 				this->_operators.erase(this->_operators.begin() + i);
-				return ;
 			}
 		}
+		output = ":" + _target->getHostname(_server_name) + " MODE " + this->_name
+			+ " -o " +_target->getNickname() + "\r\n";
+		for (size_t i = 0; i < this->_clients.size(); i++)
+			IrcUtil::sendWithDebug(_clients[i], output);
+
+		std::cout << "\033[97m" << _target->getNickname()
+		<< "\033[92m removed operator rights for \033[97m" + _target->getNickname()
+		<< + "\033[92m in \033[97m" + this->_name + "\033[0m" << std::endl;
+	}
+	else if (this->checkIfOperator(_target) == false
+		&& this->checkIfOperator(_requester) == true)
+	{
+		std::cout << "\033[97m" << _requester->getNickname() 
+		<< "\033[91m tried remove operator rights for \033[97m"
+		<< _target->getNickname()
+		<< "\033[91m but \033[97m" << _target->getNickname()
+		<< "\033[91m already isn't an operator\033[0m"
+		<< std::endl;
+	}
+	else
+	{
+		std::cout << "\033[97m" << _requester->getNickname() 
+		<< "\033[91m tried remove operator rights for \033[97m"
+		<< _target->getNickname()
+		<< "\033[91m but \033[97m" << _requester->getNickname()
+		<< "\033[91m didn't have the operator rights to do so\033[0m"
+		<< std::endl;
 	}
 }
 
