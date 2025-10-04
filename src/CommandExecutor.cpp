@@ -1,5 +1,9 @@
 #include "CommandExecutor.hpp"
 
+//TODO Do not allow users to have special characters like @ in thier
+//	names, it makes it look like their channel operators
+
+
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 { //TODO check if cheese.server is a valid server name (variable set in constructor)
 	std::string message;
@@ -90,10 +94,10 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 				currentClient, _server.getServerName());
 			_server.addChannel(new_channel);
 			new_channel->joinChannel(currentClient, _server.getServerName());
-
 			std::cout << "\033[97m" << currentClient->getNickname() 
 			<< "\033[92m created a new channel named \033[97m" 
 			<< new_channel->getChannelName() << "\033[0m" << std::endl;
+			new_channel->makeOperator(currentClient);
 		}
 		catch (std::exception &e)
 		{
@@ -120,6 +124,7 @@ void CommandExecutor::_handleKick(Server &_server, t_parsed &_parsed)
 
 }
 
+// MODE requires the inclusion of i (channel), t, k, o, l
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 {
 
@@ -191,9 +196,8 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 			+ listed_client->getUsername() + " " + "localhost "
 			+ _server.getServerName() + " " + listed_client->getNickname() + " "
 			+ listed_client->getActivity();
-		// if (channel->checkIfOperator(listed_client) == true)
-		// 	output = output + "@"; TODO you have to have a MODE command to set operators
-		//								before displaying them as operators
+		if (channel->checkIfOperator(listed_client) == true)
+			output = output + "@";
 		output = output + " :0 " + listed_client->getRealname() + "\r\n";
 		IrcUtil::sendWithDebug(_requestor, output);
 	}

@@ -24,7 +24,6 @@ Channel::Channel(std::string name, std::string topic, Client *founder,
 		throw (Channel::BadChannelMask());
 	}
 	this->_clients.push_back(founder);
-	this->_operators.push_back(founder);
 }
 
 Channel::~Channel()
@@ -35,7 +34,7 @@ Channel::~Channel()
 //TODO have the functions that can fail return something to indicate failure
 
 Client *Channel::getClientByName(std::string name)
-{ //TODO this is redundant thansk to getClientByFd
+{ //TODO this is redundant thanks to getClientByFd
 	for (size_t i = 0; i < this->_clients.size(); i++)
     {
         if (this->_clients[i]->getUsername() == name)
@@ -64,7 +63,9 @@ std::string Channel::getChannelNickList()
 	{
 		if (i != 0)
 			names_list = names_list + " ";
-		names_list = names_list + " " + this->_clients[i]->getNickname();
+		if (this->checkIfOperator(this->_clients[i]) == true)
+			names_list = names_list + "@";
+		names_list = names_list + this->_clients[i]->getNickname();
 	}
 	return (names_list);
 }
@@ -158,10 +159,26 @@ void	Channel::unlockTopic()
 	this->_locked_topic = false;
 }
 
-void	Channel::makeOperator(Client *client)
+void	Channel::makeOperator(Client *_client)
 {
-	if (this->checkIfOperator(client) == false)
-		this->_operators.push_back(client);
+	if (this->checkIfOperator(_client) == false)
+	{
+		std::string output;
+
+		output = ":" + _client->getNickname() + " MODE " + this->_name
+			+ " +o " +_client->getNickname() + "\r\n";
+		IrcUtil::sendWithDebug(_client, output);
+		this->_operators.push_back(_client);
+		std::cout << "\033[97m" << _client->getNickname() 
+		<< "\033[92m Became a channel operator for \033[97m" + this->_name
+		<< + "\033[0m" << std::endl;
+	}
+	else
+	{
+			std::cout << "\033[97m" << _client->getNickname() 
+			<< "\033[91m tried to become an operator while already having op status\033[0m"
+			<< std::endl;
+	}
 }
 
 void	Channel::removeOperator(Client *client)
