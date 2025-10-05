@@ -68,6 +68,11 @@ void CommandExecutor::_handleNick(Server &_server, t_parsed &_parsed)
 void CommandExecutor::_handleUser(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
+	if ("" != currentClient->getUsername())
+	{
+		IrcUtil::sendWithDebug(currentClient, "<client> :You may not reregister");
+		return;
+	}
 
 	currentClient->setUsername(_parsed.tokens[1]);
 
