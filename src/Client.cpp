@@ -9,8 +9,7 @@
 #include <unistd.h>
 
 Client::Client(int socket_fd)
-    : _socket_fd(socket_fd), _nickname("TESTNICK"), _username("TESTUSER"), _realname("TESTNAME"),
-      _is_authenticated(false), _is_active(true)
+    : _socket_fd(socket_fd), _nickname(""), _username(""), _realname(""), _is_active(true), _is_authenticated(false)
 {
 }
 
@@ -20,7 +19,7 @@ Client::~Client()
 
 Client::Client(const Client &other)
     : _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username), _realname(other._realname),
-      _is_authenticated(other._is_authenticated), _is_active(other._is_active)
+      _is_active(other._is_active), _is_authenticated(other._is_authenticated)
 {
 }
 

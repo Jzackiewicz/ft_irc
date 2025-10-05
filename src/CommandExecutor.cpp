@@ -255,10 +255,17 @@ void CommandExecutor::_errorNonExistent(Server &_server, t_parsed &_parsed)
 bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
-	bool auth = currentClient->isAuthenticated();
-	if (false == auth && (_parsed.command != s_parsed::CAP && _parsed.command != s_parsed::PASS))
+	if (false == currentClient->isAuthenticated() &&
+	    (_parsed.command != s_parsed::CAP && _parsed.command != s_parsed::PASS))
 	{
 		IrcUtil::sendWithDebug(currentClient, "<client:> :Password incorrect");
+		return (true);
+	}
+	else if (true == currentClient->isAuthenticated() &&
+	         (currentClient->getNickname() == "" || currentClient->getUsername() == "") &&
+	         (_parsed.command != s_parsed::NICK && _parsed.command != s_parsed::USER))
+	{
+		IrcUtil::sendWithDebug(currentClient, "<client:> :Not reregistered");
 		return (true);
 	}
 
