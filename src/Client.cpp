@@ -1,32 +1,30 @@
 #include "../inc/Client.hpp"
-#include <unistd.h>
-#include <fcntl.h>
-#include <stdexcept>
-#include <iostream>
 #include <algorithm>
-#include <sys/socket.h>
-#include <string>
 #include <errno.h>
+#include <fcntl.h>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <sys/socket.h>
+#include <unistd.h>
 
-Client::Client(int socket_fd): _socket_fd(socket_fd), _nickname("TESTNICK"), _username("TESTUSER"),
-_realname("TESTNAME"), _is_authenticated(false), _is_active(true)
+Client::Client(int socket_fd)
+    : _socket_fd(socket_fd), _nickname("TESTNICK"), _username("TESTUSER"), _realname("TESTNAME"),
+      _is_authenticated(false), _is_active(true)
 {
-
 }
 
 Client::~Client()
 {
-
 }
 
-Client::Client(const Client& other)
-	: _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username),
-	_realname(other._realname), _is_authenticated(other._is_authenticated), _is_active(other._is_active)
+Client::Client(const Client &other)
+    : _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username), _realname(other._realname),
+      _is_authenticated(other._is_authenticated), _is_active(other._is_active)
 {
-
 }
 
-Client& Client::operator=(const Client& other)
+Client &Client::operator=(const Client &other)
 {
 	if (this != &other)
 	{
@@ -46,17 +44,17 @@ int Client::getSocketFd() const
 	return (_socket_fd);
 }
 
-const std::string& Client::getNickname() const
+const std::string &Client::getNickname() const
 {
 	return (_nickname);
 }
 
-const std::string& Client::getUsername() const
+const std::string &Client::getUsername() const
 {
 	return (_username);
 }
 
-const std::string& Client::getRealname() const
+const std::string &Client::getRealname() const
 {
 	return (_realname);
 }
@@ -65,23 +63,21 @@ std::string Client::getHostname(std::string server_name) const
 {
 	std::string hostname;
 
-	hostname = this->getNickname() + "!"
-		+ this->getUsername() + "@"
-		+ server_name;
+	hostname = this->getNickname() + "!" + this->getUsername() + "@" + server_name;
 	return (hostname);
 }
 
-void Client::setNickname(const std::string& nickname)
+void Client::setNickname(const std::string &nickname)
 {
 	_nickname = nickname;
 }
 
-void Client::setUsername(const std::string& username)
+void Client::setUsername(const std::string &username)
 {
 	_username = username;
 }
 
-void Client::setRealname(const std::string& realname)
+void Client::setRealname(const std::string &realname)
 {
 	_realname = realname;
 }
@@ -113,10 +109,10 @@ void Client::makeInactive()
 	this->_is_active = false;
 }
 
-void	Client::receiveData(void)
+void Client::receiveData(void)
 {
 	char buf[4096];
-	ssize_t	readBytes;
+	ssize_t readBytes;
 
 	readBytes = recv(_socket_fd, buf, sizeof(buf), 0);
 	if (readBytes > 0)
@@ -143,7 +139,7 @@ bool Client::hasCompleteLine(void) const
 
 std::string Client::popLine(void)
 {
-	size_t		endPos;
+	size_t endPos;
 	std::string line;
 
 	endPos = this->_inputBuffer.find("\r\n");
@@ -154,7 +150,7 @@ std::string Client::popLine(void)
 	line = this->_inputBuffer.substr(0, endPos);
 	this->_inputBuffer.erase(0, endPos + 2);
 	return (line);
-}				
+}
 
 void Client::cleanup(void)
 {
@@ -170,13 +166,12 @@ void Client::cleanup(void)
 	_is_authenticated = false;
 }
 
-std::ostream &operator << (std::ostream &os, const Client &client)
+std::ostream &operator<<(std::ostream &os, const Client &client)
 {
 	return (os << "Client DEBUG\n"
-		<< "Socket:		" << client.getSocketFd() << "\n"
-		<< "Username:	" << client.getUsername() << "\n"
-		<< "Nickname:	" << client.getNickname() << "\n"
-		<< "Realname:	" << client.getRealname() << "\n"
-		<< "Activity:	" << client.getActivity()	
-	);
+	           << "Socket:		" << client.getSocketFd() << "\n"
+	           << "Username:	" << client.getUsername() << "\n"
+	           << "Nickname:	" << client.getNickname() << "\n"
+	           << "Realname:	" << client.getRealname() << "\n"
+	           << "Activity:	" << client.getActivity());
 }
