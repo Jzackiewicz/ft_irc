@@ -1,14 +1,13 @@
 #include "CommandExecutor.hpp"
 
-//TODO Do not allow users to have special characters like @ in thier
+// TODO Do not allow users to have special characters like @ in thier
 //	names, it makes it look like their channel operators
 
-
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
-{ //TODO check if cheese.server is a valid server name (variable set in constructor)
+{ // TODO check if cheese.server is a valid server name (variable set in constructor)
 	std::string message;
 	std::string output;
-	
+
 	if (_parsed.tokens[1] == "LS")
 	{
 		message = ":" + _server.getServerName() + " CAP * LS :multi-prefix away-notify extended-join account-notify";
@@ -23,9 +22,8 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 	}
 	else if (_parsed.tokens[1] == "END")
 	{
-		message = ":" + _server.getServerName() + " 001 "
-		+ _server.getClientByFd(_parsed.client_fd)->getNickname()
-		+ " :Welcome to " + _server.getServerName() + "!";
+		message = ":" + _server.getServerName() + " 001 " + _server.getClientByFd(_parsed.client_fd)->getNickname() +
+		          " :Welcome to " + _server.getServerName() + "!";
 		output = message + "\r\n";
 		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
 	}
@@ -33,47 +31,68 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 
 void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 {
-
+	Client *client = _server.getClientByFd(_parsed.client_fd);
+	if (true == client->isAuthenticated())
+		IrcUtil::sendWithDebug(client, "<client> :You may not reregister");
+	std::string pwd = _server.getPassword();
+	if ("" == pwd)
+		client->authenticate();
+	else
+	{
+		if (_parsed.tokens.size() != 2)
+		{
+			IrcUtil::sendWithDebug(client, "<client> PASS :Not enough parameters");
+			return;
+		}
+		if (pwd != _parsed.tokens[1])
+		{
+			std::cerr << _parsed.tokens[1] << std::endl;
+			IrcUtil::sendWithDebug(client, "<client> :Password incorrect");
+			return;
+		}
+		client->authenticate();
+	}
 }
 
 void CommandExecutor::_handleNick(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
-	
+
 	currentClient->setNickname(_parsed.tokens[1]);
 
 	std::cout << "\033[93mSet user nickname at fd "
-	<< "<\033[97m" << _parsed.client_fd
-	<< "\033[93m> as \"\033[97m" << _parsed.tokens[1]
-	<< "\033[93m\"\033[0m" << std::endl;
+	          << "<\033[97m" << _parsed.client_fd << "\033[93m> as \"\033[97m" << _parsed.tokens[1]
+	          << "\033[93m\"\033[0m" << std::endl;
 }
 
 void CommandExecutor::_handleUser(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
-	
+	if ("" != currentClient->getUsername())
+	{
+		IrcUtil::sendWithDebug(currentClient, "<client> :You may not reregister");
+		return;
+	}
+
 	currentClient->setUsername(_parsed.tokens[1]);
 
 	std::cout << "\033[93mSet user username at fd "
-	<< "<\033[97m" << _parsed.client_fd
-	<< "\033[93m> as \"\033[97m" << _parsed.tokens[1]
-	<< "\033[93m\"\033[0m" << std::endl;
-	
+	          << "<\033[97m" << _parsed.client_fd << "\033[93m> as \"\033[97m" << _parsed.tokens[1]
+	          << "\033[93m\"\033[0m" << std::endl;
+
 	currentClient->setRealname(_parsed.tokens[4]);
 
 	std::cout << "\033[93mSet "
-	<< "\033[97m" << currentClient->getUsername()
-	<< "\033[93m's real name as \"\033[97m" << _parsed.tokens[4]
-	<< "\033[93m\"\033[0m" << std::endl;
+	          << "\033[97m" << currentClient->getUsername() << "\033[93m's real name as \"\033[97m" << _parsed.tokens[4]
+	          << "\033[93m\"\033[0m" << std::endl;
 }
 
 void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
-	
+
 	std::cout << "\033[93mUser "
-	<< "\033[97m" << currentClient->getUsername()
-	<< "\033[93m used JOIN\033[0m" << std::endl;
+	          << "\033[97m" << currentClient->getUsername() << "\033[93m used JOIN\033[0m" << std::endl;
 
 	Channel *_channel;
 	_channel = _server.getChannelByName(_parsed.tokens[1]);
@@ -81,60 +100,52 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	{
 		_channel->joinChannel(currentClient, _server.getServerName());
 
-		std::cout << "\033[97m" << currentClient->getNickname() 
-		<< "\033[92m joined an existing channel named \033[97m"
-		<< _channel->getChannelName() << "\033[0m" << std::endl;
+		std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
+		          << _channel->getChannelName() << "\033[0m" << std::endl;
 		_channel->broadcastJoin(currentClient, _server.getServerName());
 	}
 	else
 	{
 		try
 		{
-			Channel *new_channel = new Channel(_parsed.tokens[1], "No topic is set", 
-				currentClient, _server.getServerName());
+			Channel *new_channel =
+			    new Channel(_parsed.tokens[1], "No topic is set", currentClient, _server.getServerName());
 			_server.addChannel(new_channel);
 			new_channel->joinChannel(currentClient, _server.getServerName());
-			std::cout << "\033[97m" << currentClient->getNickname() 
-			<< "\033[92m created a new channel named \033[97m" 
-			<< new_channel->getChannelName() << "\033[0m" << std::endl;
+			std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m created a new channel named \033[97m"
+			          << new_channel->getChannelName() << "\033[0m" << std::endl;
 			new_channel->makeOperator(currentClient, NULL, _server.getServerName());
 		}
 		catch (std::exception &e)
 		{
 			std::cerr << "Exception: " << e.what() << std::endl;
-			std::cout << "\033[97m" << currentClient->getNickname() 
-			<< "\033[91m tried to create a new channel but couldn't\033[0m"
-			<< std::endl;
+			std::cout << "\033[97m" << currentClient->getNickname()
+			          << "\033[91m tried to create a new channel but couldn't\033[0m" << std::endl;
 		}
 	}
 }
 
 void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
 {
-	
 }
 
 void CommandExecutor::_handleInvite(Server &_server, t_parsed &_parsed)
 {
-	
 }
 
 void CommandExecutor::_handleKick(Server &_server, t_parsed &_parsed)
 {
-
 }
 
-static void	badModeInput(std::string requester_nickname)
+static void badModeInput(std::string requester_nickname)
 {
-	std::cout << "\033[97m" << requester_nickname
-	<< "\033[91m used MODE incorrectly\033[0m"
-	<< std::endl;
+	std::cout << "\033[97m" << requester_nickname << "\033[91m used MODE incorrectly\033[0m" << std::endl;
 }
 // MODE requires the inclusion of i (channel), t, k, o, l
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
-{ //TODO add i, t, k, and l functionality
-	Client		*requester;
-	Channel		*channel;
+{ // TODO add i, t, k, and l functionality
+	Client *requester;
+	Channel *channel;
 
 	requester = _server.getClientByFd(_parsed.client_fd);
 	if (_parsed.tokens.size() < 4)
@@ -144,7 +155,7 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 		return badModeInput(requester->getNickname());
 	if (_parsed.tokens[2] == "-o" || _parsed.tokens[2] == "+o")
 	{
-		Client	*target = channel->getClientByName(_parsed.tokens[3]);
+		Client *target = channel->getClientByName(_parsed.tokens[3]);
 
 		if (_parsed.tokens[2][0] == '+')
 			return channel->makeOperator(target, requester, _server.getServerName());
@@ -156,10 +167,9 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 
 void CommandExecutor::_handlePrivmsg(Server &_server, t_parsed &_parsed)
 {
-
 }
 
-//TODO test halloy message "/PING 123 231 321", the server only reads /PING 123
+// TODO test halloy message "/PING 123 231 321", the server only reads /PING 123
 void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
 {
 	std::string output;
@@ -170,18 +180,17 @@ void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
 
 void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 {
-	Client		*parting_client;
-	Channel		*channel_to_leave;
-	std::string	parting_message;
+	Client *parting_client;
+	Channel *channel_to_leave;
+	std::string parting_message;
 
 	parting_client = _server.getClientByFd(_parsed.client_fd);
 	channel_to_leave = _server.getChannelByName(_parsed.tokens[1]);
 	if (!channel_to_leave)
 	{
-		std::cout << "\033[97m" << parting_client->getNickname() 
-			<< "\033[91m tried to leave a channel that doesn't exist\033[0m"
-			<< std::endl;
-		return ;
+		std::cout << "\033[97m" << parting_client->getNickname()
+		          << "\033[91m tried to leave a channel that doesn't exist\033[0m" << std::endl;
+		return;
 	}
 	for (size_t i = 2; i < _parsed.tokens.size(); i++)
 	{
@@ -197,42 +206,39 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 {
 	std::string names_list;
-	std::string	output;
-	Client		*_requester;
-	Client		*listed_client;
-	Channel		*channel;
+	std::string output;
+	Client *_requester;
+	Client *listed_client;
+	Channel *channel;
 
 	_requester = _server.getClientByFd(_parsed.client_fd);
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 
 	if (!channel)
 	{
-		std::cout << "\033[97m" << _requester->getNickname() 
-			<< "\033[91m requested WHO for a channel that doesn't exist\033[0m"
-			<< std::endl;
-		return ;
+		std::cout << "\033[97m" << _requester->getNickname()
+		          << "\033[91m requested WHO for a channel that doesn't exist\033[0m" << std::endl;
+		return;
 	}
 	for (size_t i = 0; i < channel->getUserCount(); i++)
 	{
 		listed_client = channel->getClientByIndex(i);
-		output = ":" + _server.getServerName() + " 352 " //RPL_WHOREPLY
-			+ _requester->getNickname() + " " + channel->getChannelName() + " "
-			+ listed_client->getUsername() + " " + "localhost "
-			+ _server.getServerName() + " " + listed_client->getNickname() + " "
-			+ listed_client->getActivity();
+		output = ":" + _server.getServerName() + " 352 " // RPL_WHOREPLY
+		         + _requester->getNickname() + " " + channel->getChannelName() + " " + listed_client->getUsername() +
+		         " " + "localhost " + _server.getServerName() + " " + listed_client->getNickname() + " " +
+		         listed_client->getActivity();
 		if (channel->checkIfOperator(listed_client) == true)
 			output = output + "@";
 		output = output + " :0 " + listed_client->getRealname() + "\r\n";
 		IrcUtil::sendWithDebug(_requester, output);
 	}
 	output = IrcUtil::formOutput(_server.getServerName(), _requester, "315", // RPL_ENDOFWHO
-		channel->getChannelName(), "End of WHO list");
+	                             channel->getChannelName(), "End of WHO list");
 	IrcUtil::sendWithDebug(_requester, output);
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
-{ //TODO this is not called when a user QUITs
-
+{ // TODO this is not called when a user QUITs
 }
 
 // NOTE: That case should NEVER be called
@@ -248,6 +254,21 @@ void CommandExecutor::_errorNonExistent(Server &_server, t_parsed &_parsed)
 
 bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 {
+	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
+	if (false == currentClient->isAuthenticated() &&
+	    (_parsed.command != s_parsed::CAP && _parsed.command != s_parsed::PASS))
+	{
+		IrcUtil::sendWithDebug(currentClient, "<client:> :Password incorrect");
+		return (true);
+	}
+	else if (true == currentClient->isAuthenticated() &&
+	         (currentClient->getNickname() == "" || currentClient->getUsername() == "") &&
+	         (_parsed.command != s_parsed::NICK && _parsed.command != s_parsed::USER))
+	{
+		IrcUtil::sendWithDebug(currentClient, "<client:> :Not reregistered");
+		return (true);
+	}
+
 	switch (_parsed.command)
 	{
 	case s_parsed::NONE:
