@@ -20,11 +20,8 @@
 class IrcUtil
 {
   public:
-	static void sendWithDebug(Client *client, std::string output);
-	static std::string formOutput(std::string server_name, Client *client, std::string numeric_reply_num,
-	                              std::string target, std::string message);
-	void sendRaw(Client *client, std::string raw);
-	void sendNumeric(Client *_client, std::string numeric_reply_num, std::string target, std::string message);
+	static void sendRaw(Client *client, std::string raw);
+	static void sendNumeric(Client *_client, std::string numeric_reply_num, std::string target, std::string message);
 
   private:
 	IrcUtil();
