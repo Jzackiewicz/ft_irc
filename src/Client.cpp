@@ -8,8 +8,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-Client::Client(int socket_fd)
-    : _socket_fd(socket_fd), _nickname(""), _username(""), _realname(""), _is_active(true), _is_authenticated(false)
+Client::Client(int socket_fd, std::string server_name)
+    : _socket_fd(socket_fd), _nickname(""), _username(""), _realname(""),
+	_server_name(server_name), _is_active(true), _is_authenticated(false)
 {
 }
 
@@ -18,8 +19,9 @@ Client::~Client()
 }
 
 Client::Client(const Client &other)
-    : _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username), _realname(other._realname),
-      _is_active(other._is_active), _is_authenticated(other._is_authenticated)
+    : _socket_fd(other._socket_fd), _nickname(other._nickname), _username(other._username),
+	_realname(other._realname), _server_name(other._server_name), _is_active(other._is_active),
+	_is_authenticated(other._is_authenticated)
 {
 }
 
@@ -32,6 +34,7 @@ Client &Client::operator=(const Client &other)
 		this->_nickname = other._nickname;
 		this->_username = other._username;
 		this->_realname = other._realname;
+		this->_server_name = other._server_name;
 		this->_is_authenticated = other._is_authenticated;
 		this->_is_active = other._is_active;
 	}

@@ -135,7 +135,7 @@ void Server::acceptPendingConnections(int lfd)
 			close(cfd);
 			continue;
 		}
-		temp_client = new Client(cfd);
+		temp_client = new Client(cfd, this->_name);
 		this->_clients.push_back(temp_client); // TODO check
 		std::cout << "Client connected (fd=" << cfd << ")\n";
 	}
