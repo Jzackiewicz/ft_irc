@@ -98,23 +98,22 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	_channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (_channel)
 	{
-		_channel->joinChannel(currentClient, _server.getServerName());
+		_channel->joinChannel(currentClient);
 
 		std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
 		          << _channel->getChannelName() << "\033[0m" << std::endl;
-		_channel->broadcastJoin(currentClient, _server.getServerName());
+		_channel->broadcastJoin(currentClient);
 	}
 	else
 	{
 		try
 		{
-			Channel *new_channel =
-			    new Channel(_parsed.tokens[1], "No topic is set", currentClient, _server.getServerName());
+			Channel *new_channel = new Channel(_parsed.tokens[1], "No topic is set", currentClient);
 			_server.addChannel(new_channel);
-			new_channel->joinChannel(currentClient, _server.getServerName());
+			new_channel->joinChannel(currentClient);
 			std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m created a new channel named \033[97m"
 			          << new_channel->getChannelName() << "\033[0m" << std::endl;
-			new_channel->makeOperator(currentClient, NULL, _server.getServerName());
+			new_channel->makeOperator(currentClient, NULL);
 		}
 		catch (std::exception &e)
 		{
@@ -158,9 +157,9 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 		Client *target = channel->getClientByName(_parsed.tokens[3]);
 
 		if (_parsed.tokens[2][0] == '+')
-			return channel->makeOperator(target, requester, _server.getServerName());
+			return channel->makeOperator(target, requester);
 		if (_parsed.tokens[2][0] == '-')
-			return channel->removeOperator(target, requester, _server.getServerName());
+			return channel->removeOperator(target, requester);
 	}
 	return badModeInput(requester->getNickname());
 }
@@ -198,7 +197,7 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 		if (i != _parsed.tokens.size() - 1)
 			parting_message += " ";
 	}
-	channel_to_leave->broadcastPart(parting_client, _server.getServerName(), parting_message);
+	channel_to_leave->broadcastPart(parting_client, parting_message);
 	channel_to_leave->leaveChannel(parting_client);
 }
 

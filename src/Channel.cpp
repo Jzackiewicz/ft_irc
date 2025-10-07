@@ -12,8 +12,7 @@
 
 #include "../inc/Channel.hpp"
 
-Channel::Channel(std::string name, std::string topic, Client *founder,
-	std::string server_name) : _name(name), _topic(topic)
+Channel::Channel(std::string name, std::string topic, Client *founder) : _name(name), _topic(topic)
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
@@ -67,7 +66,7 @@ std::string Channel::getChannelNickList()
 	return (names_list);
 }
 
-void	Channel::joinChannel(Client *client, std::string server_name)
+void	Channel::joinChannel(Client *client)
 {
 	std::string output;
 	std::string names_list;
@@ -83,7 +82,7 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 		IrcUtil::sendNumeric(client, "332", this->_name, "<" + this->_topic + ">");
 
 	names_list = this->getChannelNickList();
-	output = ":" + server_name + " 353 " + client->getNickname() + " = "
+	output = ":" + client->getServerName() + " 353 " + client->getNickname() + " = "
 		+ this->_name + " :" + names_list + "\r\n";
 	IrcUtil::sendRaw(client, output);
 	IrcUtil::sendNumeric(client, "366", this->_name, "End of /NAMES list.");
@@ -146,7 +145,7 @@ void	Channel::unlockTopic()
 	this->_locked_topic = false;
 }
 
-void	Channel::makeOperator(Client *_target, Client *_requester, std::string _server_name)
+void	Channel::makeOperator(Client *_target, Client *_requester)
 {
 	if (this->checkIfOperator(_target) == false
 		&& !_requester || this->checkIfOperator(_requester) == true)
@@ -188,7 +187,7 @@ void	Channel::makeOperator(Client *_target, Client *_requester, std::string _ser
 	}
 }
 
-void	Channel::removeOperator(Client *_target, Client *_requester, std::string _server_name)
+void	Channel::removeOperator(Client *_target, Client *_requester)
 {
 	if (this->checkIfOperator(_target) == true
 		&& this->checkIfOperator(_requester) == true)
@@ -252,7 +251,7 @@ std::string	Channel::getChannelName(void)
 
 } */
 
-void Channel::broadcastJoin(Client *_sender, std::string server_name)
+void Channel::broadcastJoin(Client *_sender)
 {
 	std::string output;
 
@@ -265,7 +264,7 @@ void Channel::broadcastJoin(Client *_sender, std::string server_name)
 	}
 }
 
-void Channel::broadcastPart(Client *_sender, std::string server_name, std::string message)
+void Channel::broadcastPart(Client *_sender, std::string message)
 {
 	std::string output;
 

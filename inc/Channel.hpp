@@ -32,14 +32,14 @@ class Channel
 		std::string				_password; // blank = no password
 
 	public:
-		Channel(std::string name, std::string topic, Client *founder, std::string server_name);
+		Channel(std::string name, std::string topic, Client *founder);
 		~Channel(void);
 
 		Client*		getClientByName(std::string name);
 		Client*		getClientByIndex(size_t index);
 		size_t		getUserCount();
 		std::string getChannelNickList();
-		void		joinChannel(Client *client, std::string server_name);
+		void		joinChannel(Client *client);
 		void		leaveChannel(Client *client);
 		bool		checkIfOperator(Client *client);
 		void		kick(Client *client);
@@ -49,14 +49,14 @@ class Channel
 		void		disableInviteOnly();
 		void		lockTopic();
 		void		unlockTopic();
-		void		makeOperator(Client *_target, Client *_requester, std::string _server_name);
-		void		removeOperator(Client *_target, Client *_requester, std::string _server_name);
+		void		makeOperator(Client *_target, Client *_requester);
+		void		removeOperator(Client *_target, Client *_requester);
 		void		setUserLimit(int new_user_limit);
 		void		setPassword(std::string new_password);
 		std::string	getChannelName(void);
 
-		void		broadcastJoin(Client *_sender, std::string server_name);
-		void 		broadcastPart(Client *_sender, std::string server_name, std::string message);
+		void		broadcastJoin(Client *_sender);
+		void 		broadcastPart(Client *_sender, std::string message);
 
 	class BadChannelMask : public std::exception
 	{
