@@ -77,7 +77,7 @@ void	Channel::joinChannel(Client *client, std::string server_name)
 
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
-	output = ":" + client->getHostname(server_name) + " JOIN :" + this->_name + "\r\n";
+	output = ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n";
 	IrcUtil::sendWithDebug(client, output);
 
 	if (this->_topic == "No topic is set")
@@ -166,7 +166,7 @@ void	Channel::makeOperator(Client *_target, Client *_requester, std::string _ser
 	{
 		std::string output;
 
-		output = ":" + _target->getHostname(_server_name) + " MODE " + this->_name
+		output = ":" + _target->getHostname() + " MODE " + this->_name
 			+ " +o " +_target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
 			IrcUtil::sendWithDebug(_clients[i], output);
@@ -215,7 +215,7 @@ void	Channel::removeOperator(Client *_target, Client *_requester, std::string _s
 				this->_operators.erase(this->_operators.begin() + i);
 			}
 		}
-		output = ":" + _target->getHostname(_server_name) + " MODE " + this->_name
+		output = ":" + _target->getHostname() + " MODE " + this->_name
 			+ " -o " +_target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
 			IrcUtil::sendWithDebug(_clients[i], output);
@@ -269,7 +269,7 @@ void Channel::broadcastJoin(Client *_sender, std::string server_name)
 {
 	std::string output;
 
-	output = ":" + _sender->getHostname(server_name)
+	output = ":" + _sender->getHostname()
 		+ " JOIN :" + this->_name + "\r\n";
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
@@ -282,7 +282,7 @@ void Channel::broadcastPart(Client *_sender, std::string server_name, std::strin
 {
 	std::string output;
 
-	output = ":" + _sender->getHostname(server_name) + " PART " + this->_name
+	output = ":" + _sender->getHostname() + " PART " + this->_name
 	+ " " + message + "\r\n";
 	for (size_t i = 0; i < this->_clients.size(); i++)
 		IrcUtil::sendWithDebug(_clients[i], output);

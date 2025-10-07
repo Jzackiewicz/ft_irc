@@ -29,7 +29,8 @@ class Client
 		const std::string& getNickname() const;
 		const std::string& getUsername() const;
 		const std::string& getRealname() const;
-		std::string getHostname(std::string server_name) const;
+		std::string getHostname() const;
+		std::string getServerName() const;
 		bool isAuthenticated() const;
 		std::string getActivity() const;
 

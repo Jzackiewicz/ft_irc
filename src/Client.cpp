@@ -61,12 +61,17 @@ const std::string &Client::getRealname() const
 	return (_realname);
 }
 
-std::string Client::getHostname(std::string server_name) const
+std::string Client::getHostname() const
 {
 	std::string hostname;
 
-	hostname = this->getNickname() + "!" + this->getUsername() + "@" + server_name;
+	hostname = this->getNickname() + "!" + this->getUsername() + "@" + this->_server_name;
 	return (hostname);
+}
+
+std::string Client::getServerName() const
+{
+	return (_server_name);
 }
 
 void Client::setNickname(const std::string &nickname)
