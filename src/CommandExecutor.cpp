@@ -12,20 +12,20 @@ void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
 	{
 		message = ":" + _server.getServerName() + " CAP * LS :multi-prefix away-notify extended-join account-notify";
 		output = message + "\r\n";
-		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
+		IrcUtil::sendRaw(_server.getClientByFd(_parsed.client_fd), output);
 	}
 	else if (_parsed.tokens[1] == "REQ")
 	{
 		message = "CAP * ACK :multi-prefix away-notify extended-join account-notify";
 		output = message + "\r\n";
-		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
+		IrcUtil::sendRaw(_server.getClientByFd(_parsed.client_fd), output);
 	}
 	else if (_parsed.tokens[1] == "END")
 	{
 		message = ":" + _server.getServerName() + " 001 " + _server.getClientByFd(_parsed.client_fd)->getNickname() +
 		          " :Welcome to " + _server.getServerName() + "!";
 		output = message + "\r\n";
-		IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
+		IrcUtil::sendRaw(_server.getClientByFd(_parsed.client_fd), output);
 	}
 }
 
@@ -33,7 +33,7 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 {
 	Client *client = _server.getClientByFd(_parsed.client_fd);
 	if (true == client->isAuthenticated())
-		IrcUtil::sendWithDebug(client, "<client> :You may not reregister");
+		IrcUtil::sendRaw(client, "<client> :You may not reregister");
 	std::string pwd = _server.getPassword();
 	if ("" == pwd)
 		client->authenticate();
@@ -41,13 +41,13 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 	{
 		if (_parsed.tokens.size() != 2)
 		{
-			IrcUtil::sendWithDebug(client, "<client> PASS :Not enough parameters");
+			IrcUtil::sendRaw(client, "<client> PASS :Not enough parameters");
 			return;
 		}
 		if (pwd != _parsed.tokens[1])
 		{
 			std::cerr << _parsed.tokens[1] << std::endl;
-			IrcUtil::sendWithDebug(client, "<client> :Password incorrect");
+			IrcUtil::sendRaw(client, "<client> :Password incorrect");
 			return;
 		}
 		client->authenticate();
@@ -70,7 +70,7 @@ void CommandExecutor::_handleUser(Server &_server, t_parsed &_parsed)
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
 	if ("" != currentClient->getUsername())
 	{
-		IrcUtil::sendWithDebug(currentClient, "<client> :You may not reregister");
+		IrcUtil::sendRaw(currentClient, "<client> :You may not reregister");
 		return;
 	}
 
@@ -98,23 +98,22 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	_channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (_channel)
 	{
-		_channel->joinChannel(currentClient, _server.getServerName());
+		_channel->joinChannel(currentClient);
 
 		std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
 		          << _channel->getChannelName() << "\033[0m" << std::endl;
-		_channel->broadcastJoin(currentClient, _server.getServerName());
+		_channel->broadcastJoin(currentClient);
 	}
 	else
 	{
 		try
 		{
-			Channel *new_channel =
-			    new Channel(_parsed.tokens[1], "No topic is set", currentClient, _server.getServerName());
+			Channel *new_channel = new Channel(_parsed.tokens[1], "No topic is set", currentClient);
 			_server.addChannel(new_channel);
-			new_channel->joinChannel(currentClient, _server.getServerName());
+			new_channel->joinChannel(currentClient);
 			std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m created a new channel named \033[97m"
 			          << new_channel->getChannelName() << "\033[0m" << std::endl;
-			new_channel->makeOperator(currentClient, NULL, _server.getServerName());
+			new_channel->makeOperator(currentClient, NULL);
 		}
 		catch (std::exception &e)
 		{
@@ -158,9 +157,9 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 		Client *target = channel->getClientByName(_parsed.tokens[3]);
 
 		if (_parsed.tokens[2][0] == '+')
-			return channel->makeOperator(target, requester, _server.getServerName());
+			return channel->makeOperator(target, requester);
 		if (_parsed.tokens[2][0] == '-')
-			return channel->removeOperator(target, requester, _server.getServerName());
+			return channel->removeOperator(target, requester);
 	}
 	return badModeInput(requester->getNickname());
 }
@@ -175,7 +174,7 @@ void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
 	std::string output;
 
 	output = "PONG :" + _parsed.tokens[1] + "\r\n";
-	IrcUtil::sendWithDebug(_server.getClientByFd(_parsed.client_fd), output);
+	IrcUtil::sendRaw(_server.getClientByFd(_parsed.client_fd), output);
 }
 
 void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
@@ -198,14 +197,13 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 		if (i != _parsed.tokens.size() - 1)
 			parting_message += " ";
 	}
-	channel_to_leave->broadcastPart(parting_client, _server.getServerName(), parting_message);
+	channel_to_leave->broadcastPart(parting_client, parting_message);
 	channel_to_leave->leaveChannel(parting_client);
 }
 
 // WHO is requested after joining a channel, it is a request to list members.
 void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 {
-	std::string names_list;
 	std::string output;
 	Client *_requester;
 	Client *listed_client;
@@ -230,11 +228,9 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 		if (channel->checkIfOperator(listed_client) == true)
 			output = output + "@";
 		output = output + " :0 " + listed_client->getRealname() + "\r\n";
-		IrcUtil::sendWithDebug(_requester, output);
+		IrcUtil::sendRaw(_requester, output);
 	}
-	output = IrcUtil::formOutput(_server.getServerName(), _requester, "315", // RPL_ENDOFWHO
-	                             channel->getChannelName(), "End of WHO list");
-	IrcUtil::sendWithDebug(_requester, output);
+	IrcUtil::sendNumeric(_requester, "315", channel->getChannelName(), "End of WHO list");
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
@@ -258,14 +254,14 @@ bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 	if (false == currentClient->isAuthenticated() &&
 	    (_parsed.command != s_parsed::CAP && _parsed.command != s_parsed::PASS))
 	{
-		IrcUtil::sendWithDebug(currentClient, "<client:> :Password incorrect");
+		IrcUtil::sendRaw(currentClient, "<client:> :Password incorrect");
 		return (true);
 	}
 	else if (true == currentClient->isAuthenticated() &&
 	         (currentClient->getNickname() == "" || currentClient->getUsername() == "") &&
 	         (_parsed.command != s_parsed::NICK && _parsed.command != s_parsed::USER))
 	{
-		IrcUtil::sendWithDebug(currentClient, "<client:> :Not reregistered");
+		IrcUtil::sendRaw(currentClient, "<client:> :Not reregistered");
 		return (true);
 	}
 

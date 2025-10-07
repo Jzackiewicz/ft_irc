@@ -12,15 +12,11 @@
 
 #include "../inc/Channel.hpp"
 
-Channel::Channel(std::string name, std::string topic, Client *founder,
-	std::string server_name) : _name(name), _topic(topic)
+Channel::Channel(std::string name, std::string topic, Client *founder) : _name(name), _topic(topic)
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
-		std::string output;
-		output = IrcUtil::formOutput(server_name, founder, "476", //ERR_BADCHANMASK
-			this->_name, "Bad Channel Mask");
-		IrcUtil::sendWithDebug(founder, output);
+		IrcUtil::sendNumeric(founder, "476", this->_name, "Bad Channel Mask");
 		throw (Channel::BadChannelMask());
 	}
 	this->_clients.push_back(founder);
@@ -70,36 +66,26 @@ std::string Channel::getChannelNickList()
 	return (names_list);
 }
 
-void	Channel::joinChannel(Client *client, std::string server_name)
+void	Channel::joinChannel(Client *client)
 {
 	std::string output;
 	std::string names_list;
 
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
-	output = ":" + client->getHostname(server_name) + " JOIN :" + this->_name + "\r\n";
-	IrcUtil::sendWithDebug(client, output);
+	output = ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n";
+	IrcUtil::sendRaw(client, output);
 
 	if (this->_topic == "No topic is set")
-	{
-		output = IrcUtil::formOutput(server_name, client, "331", //RPL_NOTOPIC
-			this->_name, "No topic is set");
-	}
-	else
-	{	//TODO test this live
-		output = IrcUtil::formOutput(server_name, client, "332", // RPL_TOPIC
-			this->_name, "<" + this->_topic + ">");
-	}
-	IrcUtil::sendWithDebug(client, output);
+		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
+	else	//TODO test this live
+		IrcUtil::sendNumeric(client, "332", this->_name, "<" + this->_topic + ">");
 
 	names_list = this->getChannelNickList();
-	output = ":" + server_name + " 353 " + client->getNickname() + " = "
+	output = ":" + client->getServerName() + " 353 " + client->getNickname() + " = "
 		+ this->_name + " :" + names_list + "\r\n";
-	IrcUtil::sendWithDebug(client, output);
-
-	output = IrcUtil::formOutput(server_name, client, "366", // RPL_ENDOFNAMES
-		this->_name, "End of /NAMES list.");
-	IrcUtil::sendWithDebug(client, output);
+	IrcUtil::sendRaw(client, output);
+	IrcUtil::sendNumeric(client, "366", this->_name, "End of /NAMES list.");
 }
 
 void	Channel::leaveChannel(Client *client)
@@ -159,17 +145,17 @@ void	Channel::unlockTopic()
 	this->_locked_topic = false;
 }
 
-void	Channel::makeOperator(Client *_target, Client *_requester, std::string _server_name)
+void	Channel::makeOperator(Client *_target, Client *_requester)
 {
 	if (this->checkIfOperator(_target) == false
 		&& !_requester || this->checkIfOperator(_requester) == true)
 	{
 		std::string output;
 
-		output = ":" + _target->getHostname(_server_name) + " MODE " + this->_name
+		output = ":" + _target->getHostname() + " MODE " + this->_name
 			+ " +o " +_target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
-			IrcUtil::sendWithDebug(_clients[i], output);
+			IrcUtil::sendRaw(_clients[i], output);
 		this->_operators.push_back(_target);
 		if (!_requester)
 		{
@@ -201,7 +187,7 @@ void	Channel::makeOperator(Client *_target, Client *_requester, std::string _ser
 	}
 }
 
-void	Channel::removeOperator(Client *_target, Client *_requester, std::string _server_name)
+void	Channel::removeOperator(Client *_target, Client *_requester)
 {
 	if (this->checkIfOperator(_target) == true
 		&& this->checkIfOperator(_requester) == true)
@@ -215,10 +201,10 @@ void	Channel::removeOperator(Client *_target, Client *_requester, std::string _s
 				this->_operators.erase(this->_operators.begin() + i);
 			}
 		}
-		output = ":" + _target->getHostname(_server_name) + " MODE " + this->_name
+		output = ":" + _target->getHostname() + " MODE " + this->_name
 			+ " -o " +_target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
-			IrcUtil::sendWithDebug(_clients[i], output);
+			IrcUtil::sendRaw(_clients[i], output);
 
 		std::cout << "\033[97m" << _target->getNickname()
 		<< "\033[92m removed operator rights for \033[97m" + _target->getNickname()
@@ -265,27 +251,27 @@ std::string	Channel::getChannelName(void)
 
 } */
 
-void Channel::broadcastJoin(Client *_sender, std::string server_name)
+void Channel::broadcastJoin(Client *_sender)
 {
 	std::string output;
 
-	output = ":" + _sender->getHostname(server_name)
+	output = ":" + _sender->getHostname()
 		+ " JOIN :" + this->_name + "\r\n";
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
 		if (this->_clients[i] != _sender)
-			IrcUtil::sendWithDebug(_clients[i], output);
+			IrcUtil::sendRaw(_clients[i], output);
 	}
 }
 
-void Channel::broadcastPart(Client *_sender, std::string server_name, std::string message)
+void Channel::broadcastPart(Client *_sender, std::string message)
 {
 	std::string output;
 
-	output = ":" + _sender->getHostname(server_name) + " PART " + this->_name
+	output = ":" + _sender->getHostname() + " PART " + this->_name
 	+ " " + message + "\r\n";
 	for (size_t i = 0; i < this->_clients.size(); i++)
-		IrcUtil::sendWithDebug(_clients[i], output);
+		IrcUtil::sendRaw(_clients[i], output);
 }
 
 const char *Channel::BadChannelMask::what() const throw()

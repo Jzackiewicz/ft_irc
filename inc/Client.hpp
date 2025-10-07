@@ -12,11 +12,12 @@ class Client
 		std::string	_nickname;
 		std::string	_username;
 		std::string	_realname;
+		std::string _server_name;
 		bool		_is_active;
 		bool		_is_authenticated;
 
 	public:
-		Client(int socket_fd);
+		Client(int socket_fd, std::string server_name);
 		~Client();
 		Client(const Client& other);
 		Client& operator=(const Client& other);
@@ -28,7 +29,8 @@ class Client
 		const std::string& getNickname() const;
 		const std::string& getUsername() const;
 		const std::string& getRealname() const;
-		std::string getHostname(std::string server_name) const;
+		std::string getHostname() const;
+		std::string getServerName() const;
 		bool isAuthenticated() const;
 		std::string getActivity() const;
 
