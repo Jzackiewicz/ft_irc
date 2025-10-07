@@ -204,7 +204,6 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 // WHO is requested after joining a channel, it is a request to list members.
 void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 {
-	std::string names_list;
 	std::string output;
 	Client *_requester;
 	Client *listed_client;
