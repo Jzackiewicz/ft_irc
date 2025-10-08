@@ -31,7 +31,7 @@ Channel::~Channel()
 //TODO have the functions that can fail return something to indicate failure
 
 Client *Channel::getClientByName(std::string name)
-{ //TODO this is redundant thanks to getClientByFd
+{
 	for (size_t i = 0; i < this->_clients.size(); i++)
     {
         if (this->_clients[i]->getNickname() == name)
@@ -72,6 +72,12 @@ void	Channel::joinChannel(Client *client)
 	std::string output;
 	std::string names_list;
 
+	if (this->getUserCount() == this->_user_limit)
+	{
+		//TODO have a message get sent to the user informing them the channel is full
+		throw(Channel::ChannelFull()); //TODO run a test case in which this is triggered
+	}
+	//TODO add password check
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
 	else
@@ -79,7 +85,7 @@ void	Channel::joinChannel(Client *client)
 	this->broadcastToAll(client, ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
 	if (this->_topic == "No topic is set")
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
-	else	//TODO test this live
+	else	//TODO run a test case in which this is triggered
 		IrcUtil::sendNumeric(client, "332", this->_name, "<" + this->_topic + ">");
 
 	names_list = this->getChannelNickList();

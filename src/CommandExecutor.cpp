@@ -4,7 +4,7 @@
 //	names, it makes it look like their channel operators
 
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
-{ // TODO check if cheese.server is a valid server name (variable set in constructor)
+{ // TODO check if cheese.server is ok to have as the server name
 	std::string message;
 	std::string output;
 
@@ -98,11 +98,18 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	_channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (_channel)
 	{
-		//TODO setup a try catch here where you catch ChannelFull and ChannelPrivate exceptions
-		_channel->joinChannel(currentClient);
-
-		std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
+		try
+		{
+			_channel->joinChannel(currentClient);
+			std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
 		          << _channel->getChannelName() << "\033[0m" << std::endl;
+		}
+		catch (std::exception &e)
+		{
+			std::cerr << "Exception: " << e.what() << std::endl;
+			std::cout << "\033[97m" << currentClient->getNickname()
+			          << "\033[91m tried to join a new channel but couldn't\033[0m" << std::endl;
+		}
 	}
 	else
 	{
@@ -235,7 +242,7 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
-{ // TODO this is not called when a user QUITs
+{ // TODO this is not called when a user QUITs. Check if this is even needed
 }
 
 // NOTE: That case should NEVER be called
