@@ -98,11 +98,12 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	_channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (_channel)
 	{
+		//TODO setup a try catch here where you catch ChannelFull and ChannelPrivate exceptions
 		_channel->joinChannel(currentClient);
 
 		std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
 		          << _channel->getChannelName() << "\033[0m" << std::endl;
-		_channel->broadcastJoin(currentClient);
+		// _channel->broadcastJoin(currentClient);
 	}
 	else
 	{
@@ -197,7 +198,10 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 		if (i != _parsed.tokens.size() - 1)
 			parting_message += " ";
 	}
-	channel_to_leave->broadcastPart(parting_client, parting_message);
+	channel_to_leave->broadcastToAll(parting_client,
+		":" + parting_client->getHostname() + " PART " + channel_to_leave->getChannelName()
+		+ " "+ parting_message + "\r\n");
+	// channel_to_leave->broadcastPart(parting_client, parting_message);
 	channel_to_leave->leaveChannel(parting_client);
 }
 

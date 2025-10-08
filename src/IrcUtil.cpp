@@ -20,7 +20,7 @@ void IrcUtil::sendNumeric(Client *_client, std::string numeric_reply_num, std::s
 	std::cout << "\033[95mSending to fd " << "<\033[97m" << _client->getSocketFd() << "\033[95m>:\033[93m" << output << "... \033[0m";
 	send(_client->getSocketFd(), output.c_str(), output.size(), 0);
 	std::cout << "\033[92mSent!\033[0m" << std::endl;
-} 
+}
 
 void IrcUtil::sendRaw(Client *client, std::string raw)
 {

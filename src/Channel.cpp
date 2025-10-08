@@ -73,9 +73,9 @@ void	Channel::joinChannel(Client *client)
 
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
-	output = ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n";
-	IrcUtil::sendRaw(client, output);
-
+	else
+		return ;
+	this->broadcastToAll(client, ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
 	if (this->_topic == "No topic is set")
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
 	else	//TODO test this live
@@ -246,32 +246,19 @@ std::string	Channel::getChannelName(void)
 	return (this->_name);
 }
 
-/* void Channel::broadcastToAll(Client *_sender, std::string message)
+void Channel::broadcastToAll(Client *_sender, std::string raw)
 {
+	for (size_t i = 0; i < this->_clients.size(); i++)
+		IrcUtil::sendRaw(_clients[i], raw);
+}
 
-} */
-
-void Channel::broadcastJoin(Client *_sender)
+void Channel::broadcastToOthers(Client *_sender, std::string raw)
 {
-	std::string output;
-
-	output = ":" + _sender->getHostname()
-		+ " JOIN :" + this->_name + "\r\n";
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
 		if (this->_clients[i] != _sender)
-			IrcUtil::sendRaw(_clients[i], output);
+			IrcUtil::sendRaw(_clients[i], raw);
 	}
-}
-
-void Channel::broadcastPart(Client *_sender, std::string message)
-{
-	std::string output;
-
-	output = ":" + _sender->getHostname() + " PART " + this->_name
-	+ " " + message + "\r\n";
-	for (size_t i = 0; i < this->_clients.size(); i++)
-		IrcUtil::sendRaw(_clients[i], output);
 }
 
 const char *Channel::BadChannelMask::what() const throw()
