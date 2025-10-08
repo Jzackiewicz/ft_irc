@@ -12,7 +12,8 @@
 
 #include "../inc/Channel.hpp"
 
-Channel::Channel(std::string name, std::string topic, Client *founder) : _name(name), _topic(topic)
+Channel::Channel(std::string name, std::string topic, Client *founder) : _name(name), _topic(topic),
+	_user_limit(0), _invite_only(false), _locked_topic(false), _password("")
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
@@ -30,7 +31,7 @@ Channel::~Channel()
 //TODO have the functions that can fail return something to indicate failure
 
 Client *Channel::getClientByName(std::string name)
-{ //TODO this is redundant thanks to getClientByFd
+{
 	for (size_t i = 0; i < this->_clients.size(); i++)
     {
         if (this->_clients[i]->getNickname() == name)
@@ -71,14 +72,20 @@ void	Channel::joinChannel(Client *client)
 	std::string output;
 	std::string names_list;
 
+	if (this->getUserCount() == this->_user_limit)
+	{
+		//TODO have a message get sent to the user informing them the channel is full
+		throw(Channel::ChannelFull()); //TODO run a test case in which this is triggered
+	}
+	//TODO add password check
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
-	output = ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n";
-	IrcUtil::sendRaw(client, output);
-
+	else
+		return ;
+	this->broadcastToAll(client, ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
 	if (this->_topic == "No topic is set")
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
-	else	//TODO test this live
+	else	//TODO run a test case in which this is triggered
 		IrcUtil::sendNumeric(client, "332", this->_name, "<" + this->_topic + ">");
 
 	names_list = this->getChannelNickList();
@@ -246,32 +253,19 @@ std::string	Channel::getChannelName(void)
 	return (this->_name);
 }
 
-/* void Channel::broadcastToAll(Client *_sender, std::string message)
+void Channel::broadcastToAll(Client *_sender, std::string raw)
 {
+	for (size_t i = 0; i < this->_clients.size(); i++)
+		IrcUtil::sendRaw(_clients[i], raw);
+}
 
-} */
-
-void Channel::broadcastJoin(Client *_sender)
+void Channel::broadcastToOthers(Client *_sender, std::string raw)
 {
-	std::string output;
-
-	output = ":" + _sender->getHostname()
-		+ " JOIN :" + this->_name + "\r\n";
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
 		if (this->_clients[i] != _sender)
-			IrcUtil::sendRaw(_clients[i], output);
+			IrcUtil::sendRaw(_clients[i], raw);
 	}
-}
-
-void Channel::broadcastPart(Client *_sender, std::string message)
-{
-	std::string output;
-
-	output = ":" + _sender->getHostname() + " PART " + this->_name
-	+ " " + message + "\r\n";
-	for (size_t i = 0; i < this->_clients.size(); i++)
-		IrcUtil::sendRaw(_clients[i], output);
 }
 
 const char *Channel::BadChannelMask::what() const throw()

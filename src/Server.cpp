@@ -182,11 +182,9 @@ bool Server::disconnectClient(int clientIdx, const char *reason)
 }
 
 void Server::parseMessage(int fd, const std::string &message)
-{ // TODO
+{
 	std::cout << "\033[96mRecieved from fd " << "<\033[97m" << fd << "\033[96m>:\033[93m" << message << "\033[0m"
 	          << std::endl;
-
-	// PARSING
 	t_parsed parsed_message = CommandParser::parseInput(fd, message);
 	std::cout << "message parsed as: " << parsed_message.command << std::endl;
 	for (unsigned long i = 0; i < parsed_message.tokens.size(); i++)
@@ -196,14 +194,7 @@ void Server::parseMessage(int fd, const std::string &message)
 		else
 			std::cout << "tokens[" << i << "] " << parsed_message.tokens[i] << std::endl;
 	}
-	// EXECUTION
-	//  For now, just echo back the message
 	CommandExecutor::executeCommand(*this, parsed_message);
-
-	std::string output = message + "\r\n";
-	// std::cout << "\033[93mSending to fd " << "<\033[97m" << fd << "\033[93m>: " << message << "\n... \033[0m";
-	// send(fd, output.c_str(), output.size(), 0);
-	// std::cout << "\033[92mSent!\033[0m" << std::endl;
 }
 
 void Server::start(void)
