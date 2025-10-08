@@ -12,7 +12,8 @@
 
 #include "../inc/Channel.hpp"
 
-Channel::Channel(std::string name, std::string topic, Client *founder) : _name(name), _topic(topic)
+Channel::Channel(std::string name, std::string topic, Client *founder) : _name(name), _topic(topic),
+	_user_limit(0), _invite_only(false), _locked_topic(false), _password("")
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
