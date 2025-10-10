@@ -238,7 +238,7 @@ void	Channel::removeOperator(Client *_target, Client *_requester)
 	}
 }
 
-void	Channel::setUserLimit(int new_user_limit)
+void Channel::setUserLimit(size_t new_user_limit)
 {
 	this->_user_limit = new_user_limit;
 }
