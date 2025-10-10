@@ -1,10 +1,10 @@
 #include "CommandExecutor.hpp"
 
-// TODO Do not allow users to have special characters like @ in thier
+// TODO: Do not allow users to have special characters like @ in thier
 //	names, it makes it look like their channel operators
 
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
-{ // TODO check if cheese.server is ok to have as the server name
+{ // TODO: check if cheese.server is ok to have as the server name
 	std::string message;
 	std::string output;
 
@@ -54,6 +54,7 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 	}
 }
 
+// TODO: Should also handle repeating nicknames and nickname issues
 void CommandExecutor::_handleNick(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
@@ -101,8 +102,9 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 		try
 		{
 			_channel->joinChannel(currentClient);
-			std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
-		          << _channel->getChannelName() << "\033[0m" << std::endl;
+			std::cout << "\033[97m" << currentClient->getNickname()
+			          << "\033[92m joined an existing channel named \033[97m" << _channel->getChannelName() << "\033[0m"
+			          << std::endl;
 		}
 		catch (std::exception &e)
 		{
@@ -149,7 +151,7 @@ static void badModeInput(std::string requester_nickname)
 }
 // MODE requires the inclusion of i (channel), t, k, o, l
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
-{ // TODO add i, t, k, and l functionality
+{ // TODO: add i, t, k, and l functionality
 	Client *requester;
 	Channel *channel;
 
@@ -203,9 +205,9 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 		if (i != _parsed.tokens.size() - 1)
 			parting_message += " ";
 	}
-	channel_to_leave->broadcastToAll(parting_client,
-		":" + parting_client->getHostname() + " PART " + channel_to_leave->getChannelName()
-		+ " "+ parting_message + "\r\n");
+	channel_to_leave->broadcastToAll(parting_client, ":" + parting_client->getHostname() + " PART " +
+	                                                     channel_to_leave->getChannelName() + " " + parting_message +
+	                                                     "\r\n");
 	channel_to_leave->leaveChannel(parting_client);
 }
 
@@ -242,7 +244,7 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
-{ // TODO this is not called when a user QUITs. Check if this is even needed
+{ // TODO: this is not called when a user QUITs. Check if this is even needed
 }
 
 // NOTE: That case should NEVER be called

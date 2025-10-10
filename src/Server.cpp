@@ -136,7 +136,7 @@ void Server::acceptPendingConnections(int lfd)
 			continue;
 		}
 		temp_client = new Client(cfd, this->_name);
-		this->_clients.push_back(temp_client); // TODO check
+		this->_clients.push_back(temp_client); // TODO: check
 		std::cout << "Client connected (fd=" << cfd << ")\n";
 	}
 }
@@ -220,7 +220,7 @@ void Server::start(void)
 		for (size_t i = 0; i < this->_clients.size();)
 		{
 			if (!handleClient(i, read_fds))
-				++i; // client not deleted << WHAT IS THIS?? //TODO
+				++i; // client not deleted << WHAT IS THIS?? //TODO:
 		}
 	}
 	close(lfd);

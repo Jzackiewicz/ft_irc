@@ -1,24 +1,12 @@
-/* ************************************************************************** */
-/*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   Channel.cpp                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: dbozic <marvin@42.fr>                      +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/09/19 17:58:32 by dbozic            #+#    #+#             */
-/*   Updated: 2025/09/19 17:58:32 by dbozic           ###   ########.fr       */
-/*                                                                            */
-/* ************************************************************************** */
-
 #include "../inc/Channel.hpp"
 
-Channel::Channel(std::string name, std::string topic, Client *founder) : _name(name), _topic(topic),
-	_user_limit(0), _invite_only(false), _locked_topic(false), _password("")
+Channel::Channel(std::string name, std::string topic, Client *founder)
+    : _name(name), _topic(topic), _user_limit(0), _invite_only(false), _locked_topic(false), _password("")
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
 		IrcUtil::sendNumeric(founder, "476", this->_name, "Bad Channel Mask");
-		throw (Channel::BadChannelMask());
+		throw(Channel::BadChannelMask());
 	}
 	this->_clients.push_back(founder);
 }
@@ -27,17 +15,17 @@ Channel::~Channel()
 {
 }
 
-//TODO make all these functions
-//TODO have the functions that can fail return something to indicate failure
+// TODO: make all these functions
+// TODO: have the functions that can fail return something to indicate failure
 
 Client *Channel::getClientByName(std::string name)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
-    {
-        if (this->_clients[i]->getNickname() == name)
+	{
+		if (this->_clients[i]->getNickname() == name)
 			return (this->_clients[i]);
-    }
-    return (NULL);
+	}
+	return (NULL);
 }
 
 Client *Channel::getClientByIndex(size_t index)
@@ -49,7 +37,7 @@ Client *Channel::getClientByIndex(size_t index)
 
 size_t Channel::getUserCount()
 {
-	return(this->_clients.size());
+	return (this->_clients.size());
 }
 
 std::string Channel::getChannelNickList()
@@ -67,47 +55,47 @@ std::string Channel::getChannelNickList()
 	return (names_list);
 }
 
-void	Channel::joinChannel(Client *client)
+void Channel::joinChannel(Client *client)
 {
 	std::string output;
 	std::string names_list;
 
 	if (this->getUserCount() == this->_user_limit)
 	{
-		//TODO have a message get sent to the user informing them the channel is full
-		throw(Channel::ChannelFull()); //TODO run a test case in which this is triggered
+		// TODO: have a message get sent to the user informing them the channel is full
+		throw(Channel::ChannelFull()); // TODO: run a test case in which this is triggered
 	}
-	//TODO add password check
+	// TODO: add password check
 	if (!getClientByName(client->getUsername()))
 		this->_clients.push_back(client);
 	else
-		return ;
+		return;
 	this->broadcastToAll(client, ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
 	if (this->_topic == "No topic is set")
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
-	else	//TODO run a test case in which this is triggered
+	else // TODO: run a test case in which this is triggered
 		IrcUtil::sendNumeric(client, "332", this->_name, "<" + this->_topic + ">");
 
 	names_list = this->getChannelNickList();
-	output = ":" + client->getServerName() + " 353 " + client->getNickname() + " = "
-		+ this->_name + " :" + names_list + "\r\n";
+	output = ":" + client->getServerName() + " 353 " + client->getNickname() + " = " + this->_name + " :" + names_list +
+	         "\r\n";
 	IrcUtil::sendRaw(client, output);
 	IrcUtil::sendNumeric(client, "366", this->_name, "End of /NAMES list.");
 }
 
-void	Channel::leaveChannel(Client *client)
+void Channel::leaveChannel(Client *client)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
-    {
-        if (this->_clients[i]->getUsername() == client->getUsername())
+	{
+		if (this->_clients[i]->getUsername() == client->getUsername())
 		{
 			this->_clients.erase(this->_clients.begin() + i);
-			return ;
+			return;
 		}
-    }
+	}
 }
 
-bool	Channel::checkIfOperator(Client *client)
+bool Channel::checkIfOperator(Client *client)
 {
 	for (size_t i = 0; i < this->_operators.size(); i++)
 	{
@@ -117,87 +105,78 @@ bool	Channel::checkIfOperator(Client *client)
 	return (false);
 }
 
-void	Channel::kick(Client *client)
+void Channel::kick(Client *client)
 {
 	this->leaveChannel(client);
 }
 
-void	Channel::setTopic(std::string new_topic)
+void Channel::setTopic(std::string new_topic)
 {
 	this->_topic = new_topic;
 }
 
-void	Channel::invite(Client *inviter, Client *to_be_invited)
+void Channel::invite(Client *inviter, Client *to_be_invited)
 {
-	//TODO
+	// TODO:
 }
 
-void	Channel::enableInviteOnly()
+void Channel::enableInviteOnly()
 {
 	this->_invite_only = true;
 }
 
-void	Channel::disableInviteOnly()
+void Channel::disableInviteOnly()
 {
 	this->_invite_only = false;
 }
 
-void	Channel::lockTopic()
+void Channel::lockTopic()
 {
 	this->_locked_topic = true;
 }
 
-void	Channel::unlockTopic()
+void Channel::unlockTopic()
 {
 	this->_locked_topic = false;
 }
 
-void	Channel::makeOperator(Client *_target, Client *_requester)
+void Channel::makeOperator(Client *_target, Client *_requester)
 {
-	if (this->checkIfOperator(_target) == false
-		&& !_requester || this->checkIfOperator(_requester) == true)
+	if (this->checkIfOperator(_target) == false && !_requester || this->checkIfOperator(_requester) == true)
 	{
 		std::string output;
 
-		output = ":" + _target->getHostname() + " MODE " + this->_name
-			+ " +o " +_target->getNickname() + "\r\n";
+		output = ":" + _target->getHostname() + " MODE " + this->_name + " +o " + _target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
 			IrcUtil::sendRaw(_clients[i], output);
 		this->_operators.push_back(_target);
 		if (!_requester)
 		{
 			std::cout << "\033[97m" << _target->getNickname()
-			<< "\033[92m became operator by default for the channel \033[97m"
-			<< this->_name << "\033[0m" << std::endl;
-			return ;
+			          << "\033[92m became operator by default for the channel \033[97m" << this->_name << "\033[0m"
+			          << std::endl;
+			return;
 		}
-		std::cout << "\033[97m" << _requester->getNickname()
-		<< "\033[92m gave \033[97m" << _target->getNickname()
-		<< "\033[92m operator rights for the channel \033[97m"
-		<< this->_name << "\033[0m" << std::endl;
+		std::cout << "\033[97m" << _requester->getNickname() << "\033[92m gave \033[97m" << _target->getNickname()
+		          << "\033[92m operator rights for the channel \033[97m" << this->_name << "\033[0m" << std::endl;
 	}
-	else if (this->checkIfOperator(_target) == true
-		&&this->checkIfOperator(_requester) == true)
+	else if (this->checkIfOperator(_target) == true && this->checkIfOperator(_requester) == true)
 	{
-		std::cout << "\033[97m" << _requester->getNickname()
-		<< "\033[91m tried to give operator rights to \033[97m"
-		<< _target->getNickname() << "\033[91m but \033[97m"
-		<< _target->getNickname() 
-		<< "\033[91m already had operator rights\033[0m" << std::endl;
+		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried to give operator rights to \033[97m"
+		          << _target->getNickname() << "\033[91m but \033[97m" << _target->getNickname()
+		          << "\033[91m already had operator rights\033[0m" << std::endl;
 	}
 	else
 	{
-		std::cout << "\033[97m" << _requester->getNickname() 
-		<< "\033[91m tried to make \033[97m" << _target->getNickname()
-		<< "\033[91m an operator, but didn't have operator rights\033[0m"
-		<< std::endl;
+		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried to make \033[97m"
+		          << _target->getNickname() << "\033[91m an operator, but didn't have operator rights\033[0m"
+		          << std::endl;
 	}
 }
 
-void	Channel::removeOperator(Client *_target, Client *_requester)
+void Channel::removeOperator(Client *_target, Client *_requester)
 {
-	if (this->checkIfOperator(_target) == true
-		&& this->checkIfOperator(_requester) == true)
+	if (this->checkIfOperator(_target) == true && this->checkIfOperator(_requester) == true)
 	{
 		std::string output;
 
@@ -208,33 +187,25 @@ void	Channel::removeOperator(Client *_target, Client *_requester)
 				this->_operators.erase(this->_operators.begin() + i);
 			}
 		}
-		output = ":" + _target->getHostname() + " MODE " + this->_name
-			+ " -o " +_target->getNickname() + "\r\n";
+		output = ":" + _target->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
 			IrcUtil::sendRaw(_clients[i], output);
 
 		std::cout << "\033[97m" << _target->getNickname()
-		<< "\033[92m removed operator rights for \033[97m" + _target->getNickname()
-		<< + "\033[92m in \033[97m" + this->_name + "\033[0m" << std::endl;
+		          << "\033[92m removed operator rights for \033[97m" + _target->getNickname()
+		          << +"\033[92m in \033[97m" + this->_name + "\033[0m" << std::endl;
 	}
-	else if (this->checkIfOperator(_target) == false
-		&& this->checkIfOperator(_requester) == true)
+	else if (this->checkIfOperator(_target) == false && this->checkIfOperator(_requester) == true)
 	{
-		std::cout << "\033[97m" << _requester->getNickname() 
-		<< "\033[91m tried remove operator rights for \033[97m"
-		<< _target->getNickname()
-		<< "\033[91m but \033[97m" << _target->getNickname()
-		<< "\033[91m already isn't an operator\033[0m"
-		<< std::endl;
+		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried remove operator rights for \033[97m"
+		          << _target->getNickname() << "\033[91m but \033[97m" << _target->getNickname()
+		          << "\033[91m already isn't an operator\033[0m" << std::endl;
 	}
 	else
 	{
-		std::cout << "\033[97m" << _requester->getNickname() 
-		<< "\033[91m tried remove operator rights for \033[97m"
-		<< _target->getNickname()
-		<< "\033[91m but \033[97m" << _requester->getNickname()
-		<< "\033[91m didn't have the operator rights to do so\033[0m"
-		<< std::endl;
+		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried remove operator rights for \033[97m"
+		          << _target->getNickname() << "\033[91m but \033[97m" << _requester->getNickname()
+		          << "\033[91m didn't have the operator rights to do so\033[0m" << std::endl;
 	}
 }
 
@@ -243,12 +214,12 @@ void Channel::setUserLimit(size_t new_user_limit)
 	this->_user_limit = new_user_limit;
 }
 
-void	Channel::setPassword(std::string new_password)
+void Channel::setPassword(std::string new_password)
 {
 	this->_password = new_password;
 }
 
-std::string	Channel::getChannelName(void)
+std::string Channel::getChannelName(void)
 {
 	return (this->_name);
 }
@@ -270,15 +241,15 @@ void Channel::broadcastToOthers(Client *_sender, std::string raw)
 
 const char *Channel::BadChannelMask::what() const throw()
 {
-	return("Bad Channel Mask");
+	return ("Bad Channel Mask");
 }
 
 const char *Channel::ChannelFull::what() const throw()
 {
-	return("Channel is full");
+	return ("Channel is full");
 }
 
 const char *Channel::ChannelPrivate::what() const throw()
 {
-	return("Channel is private");
+	return ("Channel is private");
 }
