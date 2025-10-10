@@ -2,8 +2,6 @@
 #pragma once
 #include <string>
 
-namespace Numeric {
-
 // — Known numeric replies (suffix only, no leading ':') —
 
 // 001-005
@@ -1180,5 +1178,3 @@ namespace Numeric {
 // #define RPL_NUMERIC_897(...) ("[numeric 897 - stub]")
 // #define RPL_NUMERIC_898(...) ("[numeric 898 - stub]")
 // #define RPL_NUMERIC_899(...) ("[numeric 899 - stub]")
-
-} // namespace Numeric

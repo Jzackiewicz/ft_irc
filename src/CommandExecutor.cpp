@@ -33,7 +33,7 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 {
 	Client *client = _server.getClientByFd(_parsed.client_fd);
 	if (true == client->isAuthenticated())
-		IrcUtil::sendRaw(client, "<client> :You may not reregister");
+		IrcUtil::sendNumeric(client, "462", "", ERR_ALREADYREGISTERED_462());
 	std::string pwd = _server.getPassword();
 	if ("" == pwd)
 		client->authenticate();
@@ -41,13 +41,13 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 	{
 		if (_parsed.tokens.size() != 2)
 		{
-			IrcUtil::sendRaw(client, "<client> PASS :Not enough parameters");
+			IrcUtil::sendNumeric(client, "461", "", ERR_NEEDMOREPARAMS_461("PASS"));
 			return;
 		}
 		if (pwd != _parsed.tokens[1])
 		{
 			std::cerr << _parsed.tokens[1] << std::endl;
-			IrcUtil::sendRaw(client, "<client> :Password incorrect");
+			IrcUtil::sendNumeric(client, "464", "", ERR_PASSWDMISMATCH_464());
 			return;
 		}
 		client->authenticate();
@@ -70,7 +70,7 @@ void CommandExecutor::_handleUser(Server &_server, t_parsed &_parsed)
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
 	if ("" != currentClient->getUsername())
 	{
-		IrcUtil::sendRaw(currentClient, "<client> :You may not reregister");
+		IrcUtil::sendNumeric(currentClient, "462", "", ERR_ALREADYREGISTERED_462());
 		return;
 	}
 
@@ -238,7 +238,7 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 		output = output + " :0 " + listed_client->getRealname() + "\r\n";
 		IrcUtil::sendRaw(_requester, output);
 	}
-	IrcUtil::sendNumeric(_requester, "315", channel->getChannelName(), "End of WHO list");
+	IrcUtil::sendNumeric(_requester, "315", channel->getChannelName(), RPL_ENDOFWHO_315());
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
@@ -262,14 +262,14 @@ bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 	if (false == currentClient->isAuthenticated() &&
 	    (_parsed.command != s_parsed::CAP && _parsed.command != s_parsed::PASS))
 	{
-		IrcUtil::sendRaw(currentClient, "<client:> :Password incorrect");
+		IrcUtil::sendNumeric(currentClient, "464", "", ERR_PASSWDMISMATCH_464());
 		return (true);
 	}
 	else if (true == currentClient->isAuthenticated() &&
 	         (currentClient->getNickname() == "" || currentClient->getUsername() == "") &&
 	         (_parsed.command != s_parsed::NICK && _parsed.command != s_parsed::USER))
 	{
-		IrcUtil::sendRaw(currentClient, "<client:> :Not reregistered");
+		IrcUtil::sendNumeric(currentClient, "431", "", ERR_NONICKNAMEGIVEN_431());
 		return (true);
 	}
 
