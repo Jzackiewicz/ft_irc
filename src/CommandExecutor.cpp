@@ -150,6 +150,9 @@ static void badModeInput(std::string requester_nickname)
 	std::cout << "\033[97m" << requester_nickname << "\033[91m used MODE incorrectly\033[0m" << std::endl;
 }
 // MODE requires the inclusion of i (channel), t, k, o, l
+// NOTE: Think if we want to handle each mode in separate function,
+// example -> move the o code to _handleMode_o and so on and just call them in
+// each case in vector
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 { // TODO: add i, t, k, and l functionality
 	Client *requester;

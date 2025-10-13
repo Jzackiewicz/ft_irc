@@ -142,7 +142,7 @@ void Channel::unlockTopic()
 
 void Channel::makeOperator(Client *_target, Client *_requester)
 {
-	if (this->checkIfOperator(_target) == false && !_requester || this->checkIfOperator(_requester) == true)
+	if (this->checkIfOperator(_target) == false && (!_requester || this->checkIfOperator(_requester) == true))
 	{
 		std::string output;
 
