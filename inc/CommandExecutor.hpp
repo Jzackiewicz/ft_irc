@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Numerics.hpp"
 #include "Server.hpp"
 #include "s_parsed.hpp"
 #include <algorithm>

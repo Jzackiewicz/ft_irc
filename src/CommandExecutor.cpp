@@ -1,10 +1,10 @@
 #include "CommandExecutor.hpp"
 
-// TODO Do not allow users to have special characters like @ in thier
+// TODO: Do not allow users to have special characters like @ in thier
 //	names, it makes it look like their channel operators
 
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
-{ // TODO check if cheese.server is ok to have as the server name
+{ // TODO: check if cheese.server is ok to have as the server name
 	std::string message;
 	std::string output;
 
@@ -33,7 +33,7 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 {
 	Client *client = _server.getClientByFd(_parsed.client_fd);
 	if (true == client->isAuthenticated())
-		IrcUtil::sendRaw(client, "<client> :You may not reregister");
+		IrcUtil::sendNumeric(client, "462", "", ERR_ALREADYREGISTERED_462());
 	std::string pwd = _server.getPassword();
 	if ("" == pwd)
 		client->authenticate();
@@ -41,19 +41,20 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 	{
 		if (_parsed.tokens.size() != 2)
 		{
-			IrcUtil::sendRaw(client, "<client> PASS :Not enough parameters");
+			IrcUtil::sendNumeric(client, "461", "", ERR_NEEDMOREPARAMS_461("PASS"));
 			return;
 		}
 		if (pwd != _parsed.tokens[1])
 		{
 			std::cerr << _parsed.tokens[1] << std::endl;
-			IrcUtil::sendRaw(client, "<client> :Password incorrect");
+			IrcUtil::sendNumeric(client, "464", "", ERR_PASSWDMISMATCH_464());
 			return;
 		}
 		client->authenticate();
 	}
 }
 
+// TODO: Should also handle repeating nicknames and nickname issues
 void CommandExecutor::_handleNick(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
@@ -70,7 +71,7 @@ void CommandExecutor::_handleUser(Server &_server, t_parsed &_parsed)
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
 	if ("" != currentClient->getUsername())
 	{
-		IrcUtil::sendRaw(currentClient, "<client> :You may not reregister");
+		IrcUtil::sendNumeric(currentClient, "462", "", ERR_ALREADYREGISTERED_462());
 		return;
 	}
 
@@ -101,8 +102,9 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 		try
 		{
 			_channel->joinChannel(currentClient);
-			std::cout << "\033[97m" << currentClient->getNickname() << "\033[92m joined an existing channel named \033[97m"
-		          << _channel->getChannelName() << "\033[0m" << std::endl;
+			std::cout << "\033[97m" << currentClient->getNickname()
+			          << "\033[92m joined an existing channel named \033[97m" << _channel->getChannelName() << "\033[0m"
+			          << std::endl;
 		}
 		catch (std::exception &e)
 		{
@@ -148,8 +150,11 @@ static void badModeInput(std::string requester_nickname)
 	std::cout << "\033[97m" << requester_nickname << "\033[91m used MODE incorrectly\033[0m" << std::endl;
 }
 // MODE requires the inclusion of i (channel), t, k, o, l
+// NOTE: Think if we want to handle each mode in separate function,
+// example -> move the o code to _handleMode_o and so on and just call them in
+// each case in vector
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
-{ // TODO add i, t, k, and l functionality
+{ // TODO: add i, t, k, and l functionality
 	Client *requester;
 	Channel *channel;
 
@@ -179,6 +184,11 @@ void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
 {
 	std::string output;
 
+	if (_parsed.tokens[1].empty())
+	{
+		IrcUtil::sendNumeric(_server.getClientByFd(_parsed.client_fd), "461", "", ERR_NEEDMOREPARAMS_461("PING"));
+		return;
+	}
 	output = "PONG :" + _parsed.tokens[1] + "\r\n";
 	IrcUtil::sendRaw(_server.getClientByFd(_parsed.client_fd), output);
 }
@@ -203,9 +213,9 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 		if (i != _parsed.tokens.size() - 1)
 			parting_message += " ";
 	}
-	channel_to_leave->broadcastToAll(parting_client,
-		":" + parting_client->getHostname() + " PART " + channel_to_leave->getChannelName()
-		+ " "+ parting_message + "\r\n");
+	channel_to_leave->broadcastToAll(parting_client, ":" + parting_client->getHostname() + " PART " +
+	                                                     channel_to_leave->getChannelName() + " " + parting_message +
+	                                                     "\r\n");
 	channel_to_leave->leaveChannel(parting_client);
 }
 
@@ -238,11 +248,11 @@ void CommandExecutor::_handleWho(Server &_server, t_parsed &_parsed)
 		output = output + " :0 " + listed_client->getRealname() + "\r\n";
 		IrcUtil::sendRaw(_requester, output);
 	}
-	IrcUtil::sendNumeric(_requester, "315", channel->getChannelName(), "End of WHO list");
+	IrcUtil::sendNumeric(_requester, "315", channel->getChannelName(), RPL_ENDOFWHO_315());
 }
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
-{ // TODO this is not called when a user QUITs. Check if this is even needed
+{ // TODO: this is not called when a user QUITs. Check if this is even needed
 }
 
 // NOTE: That case should NEVER be called
@@ -262,14 +272,14 @@ bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 	if (false == currentClient->isAuthenticated() &&
 	    (_parsed.command != s_parsed::CAP && _parsed.command != s_parsed::PASS))
 	{
-		IrcUtil::sendRaw(currentClient, "<client:> :Password incorrect");
+		IrcUtil::sendNumeric(currentClient, "464", "", ERR_PASSWDMISMATCH_464());
 		return (true);
 	}
 	else if (true == currentClient->isAuthenticated() &&
 	         (currentClient->getNickname() == "" || currentClient->getUsername() == "") &&
 	         (_parsed.command != s_parsed::NICK && _parsed.command != s_parsed::USER))
 	{
-		IrcUtil::sendRaw(currentClient, "<client:> :Not reregistered");
+		IrcUtil::sendNumeric(currentClient, "431", "", ERR_NONICKNAMEGIVEN_431());
 		return (true);
 	}
 
