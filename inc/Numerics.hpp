@@ -283,10 +283,24 @@
 #define ERR_WASNOSUCHNICK_406(nick)                                            \
   (std::string(nick) + " There was no such nick")
 
+#define ERR_TOOMANYTARGETS_407(target)                                         \
+  (std::string(target) + " Duplicate recipients. No message delivered")
+
 #define ERR_NOORIGIN_409(reason) (std::string(reason))
 
 #define ERR_INVALIDCAPCMD_410(badcmd, reason)                                  \
   (std::string(badcmd) + " " + std::string(reason))
+
+#define ERR_NORECIPIENT_411(command)                                           \
+  ("No recipient given (" + std::string(command) + ")")
+
+#define ERR_NOTEXTTOSEND_412() ("No text to send")
+
+#define ERR_NOTOPLEVEL_413(mask)                                               \
+  (std::string(mask) + " No toplevel domain specified")
+
+#define ERR_WILDTOPLEVEL_414(mask)                                             \
+  (std::string(mask) + " Wildcard in toplevel domain")
 
 #define ERR_INPUTTOOLONG_417() ("Input line too long")
 
@@ -725,12 +739,7 @@
 // #define RPL_NUMERIC_397(...) ("[numeric 397 - stub]")
 // #define RPL_NUMERIC_398(...) ("[numeric 398 - stub]")
 // #define RPL_NUMERIC_399(...) ("[numeric 399 - stub]")
-// #define ERR_NUMERIC_407(...) ("[numeric 407 - stub]")
 // #define ERR_NUMERIC_408(...) ("[numeric 408 - stub]")
-// #define ERR_NUMERIC_411(...) ("[numeric 411 - stub]")
-// #define ERR_NUMERIC_412(...) ("[numeric 412 - stub]")
-// #define ERR_NUMERIC_413(...) ("[numeric 413 - stub]")
-// #define ERR_NUMERIC_414(...) ("[numeric 414 - stub]")
 // #define ERR_NUMERIC_415(...) ("[numeric 415 - stub]")
 // #define ERR_NUMERIC_416(...) ("[numeric 416 - stub]")
 // #define ERR_NUMERIC_418(...) ("[numeric 418 - stub]")
