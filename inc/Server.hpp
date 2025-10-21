@@ -32,7 +32,9 @@ class Server
 	~Server(void);
 	std::string getServerName();
 	Client *getClientByFd(int fd);
+	Client *getClientByNickname(const std::string &nickname);
 	Channel *getChannelByName(std::string name);
+	std::vector<std::string> getClientsNicknames();
 	std::string getPassword() const;
 	void addChannel(Channel *channel);
 	void removeChannel(Channel *channel);

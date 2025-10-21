@@ -246,6 +246,16 @@ Client *Server::getClientByFd(int fd)
 	return (NULL);
 }
 
+Client *Server::getClientByNickname(const std::string &nickname)
+{
+	for (size_t i = 0; i < this->_clients.size(); i++)
+	{
+		if (this->_clients[i]->getNickname() == nickname)
+			return (this->_clients[i]);
+	}
+	return (NULL);
+}
+
 Channel *Server::getChannelByName(std::string name)
 {
 	if (this->_channels.empty())
@@ -256,6 +266,16 @@ Channel *Server::getChannelByName(std::string name)
 			return (this->_channels[i]);
 	}
 	return (NULL);
+}
+
+std::vector<std::string> Server::getClientsNicknames()
+{
+	std::vector<std::string> nicknames;
+	for (size_t i = 0; i < _clients.size(); i++)
+	{
+		nicknames.push_back(_clients[i]->getNickname());
+	}
+	return nicknames;
 }
 
 std::string Server::getPassword() const
