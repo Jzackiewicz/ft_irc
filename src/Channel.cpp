@@ -226,10 +226,7 @@ std::string Channel::getChannelName(void)
 void Channel::broadcastToAll(Client *_sender, std::string raw)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
-	{
-		std::cout << "So i++ loop = " << i << " with client size of " << this->_clients.size() << std::endl;
 		IrcUtil::sendRaw(_clients[i], raw);
-	}
 }
 
 void Channel::broadcastToOthers(Client *_sender, std::string raw)
