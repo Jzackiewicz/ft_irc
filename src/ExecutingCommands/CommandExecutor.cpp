@@ -176,10 +176,6 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 	return badModeInput(requester->getNickname());
 }
 
-void CommandExecutor::_handlePrivmsg(Server &_server, t_parsed &_parsed)
-{
-}
-
 void CommandExecutor::_handlePing(Server &_server, t_parsed &_parsed)
 {
 	std::string output;
