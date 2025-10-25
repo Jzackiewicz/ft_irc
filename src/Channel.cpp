@@ -8,7 +8,6 @@ Channel::Channel(std::string name, std::string topic, Client *founder)
 		IrcUtil::sendNumeric(founder, "476", this->_name, "Bad Channel Mask");
 		throw(Channel::BadChannelMask());
 	}
-	this->_clients.push_back(founder);
 }
 
 Channel::~Channel()
@@ -60,13 +59,13 @@ void Channel::joinChannel(Client *client)
 	std::string output;
 	std::string names_list;
 
-	if (this->getUserCount() == this->_user_limit)
+	if (this->getUserCount() == this->_user_limit && _user_limit != 0)
 	{
 		// TODO: have a message get sent to the user informing them the channel is full
 		throw(Channel::ChannelFull()); // TODO: run a test case in which this is triggered
 	}
 	// TODO: add password check
-	if (!getClientByName(client->getUsername()))
+	if (!getClientByName(client->getUsername())) // TODO check if this check is working
 		this->_clients.push_back(client);
 	else
 		return;
@@ -227,7 +226,10 @@ std::string Channel::getChannelName(void)
 void Channel::broadcastToAll(Client *_sender, std::string raw)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
+	{
+		std::cout << "So i++ loop = " << i << " with client size of " << this->_clients.size() << std::endl;
 		IrcUtil::sendRaw(_clients[i], raw);
+	}
 }
 
 void Channel::broadcastToOthers(Client *_sender, std::string raw)
