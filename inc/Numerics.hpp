@@ -342,8 +342,8 @@
 
 #define ERR_YOUREBANNEDCREEP_465() ("You are banned from this server")
 
-#define ERR_CHANNELISFULL_471(channel)                                         \
-  (std::string(channel) + " Channel is full")
+#define ERR_CHANNELISFULL_471()                                         \
+  ("Channel is full")
 
 #define ERR_UNKNOWNMODE_472(mode)                                              \
   (std::string(mode) + " is unknown mode char to me")

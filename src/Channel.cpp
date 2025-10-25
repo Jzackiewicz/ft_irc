@@ -62,6 +62,7 @@ void Channel::joinChannel(Client *client)
 	if (this->getUserCount() == this->_user_limit && _user_limit != 0)
 	{
 		// TODO: have a message get sent to the user informing them the channel is full
+		IrcUtil::sendNumeric(client, "471", this->getChannelName(), ERR_CHANNELISFULL_471());
 		throw(Channel::ChannelFull()); // TODO: run a test case in which this is triggered
 	}
 	// TODO: add password check

@@ -6,6 +6,7 @@
 #include <string>
 #include <sys/socket.h>
 #include <vector>
+#include "Numerics.hpp"
 
 class Channel
 {
