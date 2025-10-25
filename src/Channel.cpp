@@ -66,10 +66,10 @@ void Channel::joinChannel(Client *client)
 		throw(Channel::ChannelFull()); // TODO: run a test case in which this is triggered
 	}
 	// TODO: add password check
-	if (!getClientByName(client->getUsername())) // TODO check if this check is working
+	if (checkIfConnected(client) == false) // TODO check if this check is working
 		this->_clients.push_back(client);
 	else
-		return;
+		throw(AlreadyConnected());
 	this->broadcastToAll(client, ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
 	if (this->_topic == "No topic is set")
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
@@ -95,11 +95,21 @@ void Channel::leaveChannel(Client *client)
 	}
 }
 
+bool Channel::checkIfConnected(Client *client)
+{
+	for (size_t i = 0; i < this->_clients.size(); i++)
+	{
+		if (this->_clients[i] == client)
+			return (true);
+	}
+	return (false);
+}
+
 bool Channel::checkIfOperator(Client *client)
 {
 	for (size_t i = 0; i < this->_operators.size(); i++)
 	{
-		if (this->_operators[i]->getUsername() == client->getUsername())
+		if (this->_operators[i] == client)
 			return (true);
 	}
 	return (false);
@@ -252,4 +262,9 @@ const char *Channel::ChannelFull::what() const throw()
 const char *Channel::ChannelPrivate::what() const throw()
 {
 	return ("Channel is private");
+}
+
+const char *Channel::AlreadyConnected::what() const throw()
+{
+	return ("User Already Connected");
 }

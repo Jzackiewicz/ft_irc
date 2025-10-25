@@ -30,6 +30,7 @@ class Channel
 	std::string getChannelNickList();
 	void joinChannel(Client *client);
 	void leaveChannel(Client *client);
+	bool checkIfConnected(Client *client);
 	bool checkIfOperator(Client *client);
 	void kick(Client *client);
 	void setTopic(std::string new_topic);
@@ -60,6 +61,12 @@ class Channel
 	};
 
 	class ChannelPrivate : public std::exception
+	{
+	  public:
+		const char *what() const throw();
+	};
+
+	class AlreadyConnected : public std::exception
 	{
 	  public:
 		const char *what() const throw();
