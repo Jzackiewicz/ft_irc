@@ -32,9 +32,9 @@ class Channel
 	void leaveChannel(Client *client);
 	bool checkIfConnected(Client *client);
 	bool checkIfOperator(Client *client);
-	void kick(Client *client);
+	void kick(Client *_target, Client *_requester);
 	void setTopic(std::string new_topic);
-	void invite(Client *inviter, Client *to_be_invited);
+	void invite(Client *_target, Client *_requester);
 	void enableInviteOnly();
 	void disableInviteOnly();
 	void lockTopic();
@@ -73,6 +73,18 @@ class Channel
 	};
 
 	class BadChannelPassword : public std::exception
+	{
+	  public:
+		const char *what() const throw();
+	};
+
+	class NoPermissions : public std::exception
+	{
+	  public:
+		const char *what() const throw();
+	};
+
+	class NotConnected : public std::exception
 	{
 	  public:
 		const char *what() const throw();

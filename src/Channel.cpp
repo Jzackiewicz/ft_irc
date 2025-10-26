@@ -121,9 +121,19 @@ bool Channel::checkIfOperator(Client *client)
 	return (false);
 }
 
-void Channel::kick(Client *client)
+void Channel::kick(Client *_target, Client *_requester)
 {
-	this->leaveChannel(client);
+	if (checkIfOperator(_requester) == false)
+	{	// TODO when sending errors, they end up in the main chat instead of channel chat. Check if that is OK.
+		IrcUtil::sendNumeric(_requester, "482", this->_name, "You're not channel operator");
+		throw(NoPermissions());
+	}
+	if (checkIfConnected(_target) == false || checkIfConnected(_requester) == false) //TODO check everywhere for whether the requester is connected. I'm sure we have a lot of gaps where users can do stuff in channels they aren't connected to 
+	{
+		IrcUtil::sendNumeric(_requester, "441", this->_name, ERR_USERNOTINCHANNEL_441());
+		throw(NotConnected());
+	}
+	leaveChannel(_target);
 }
 
 void Channel::setTopic(std::string new_topic)
@@ -131,7 +141,7 @@ void Channel::setTopic(std::string new_topic)
 	this->_topic = new_topic;
 }
 
-void Channel::invite(Client *inviter, Client *to_be_invited)
+void Channel::invite(Client *_target, Client *_requester)
 {
 	// TODO:
 }
@@ -257,7 +267,7 @@ void Channel::broadcastToOthers(Client *_sender, std::string raw)
 
 const char *Channel::BadChannelMask::what() const throw()
 {
-	return ("Bad Channel Mask");
+	return ("Bad channel mask");
 }
 
 const char *Channel::ChannelFull::what() const throw()
@@ -272,10 +282,20 @@ const char *Channel::ChannelPrivate::what() const throw()
 
 const char *Channel::AlreadyConnected::what() const throw()
 {
-	return ("User Already Connected");
+	return ("User is already connected to the channel");
 }
 
 const char *Channel::BadChannelPassword::what() const throw()
 {
 	return ("User used an incorrect password");
+}
+
+const char *Channel::NoPermissions::what() const throw()
+{
+	return ("User did not enough permissions");
+}
+
+const char *Channel::NotConnected::what() const throw()
+{
+	return ("User is not connected to the channel");
 }

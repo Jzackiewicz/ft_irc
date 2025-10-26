@@ -1,6 +1,6 @@
 #include "CommandExecutor.hpp"
 
-void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
+void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed) //TODO manage what happens when everyone leaves a channel
 {
 	Client *parting_client;
 	Channel *channel_to_leave;

@@ -321,9 +321,8 @@
 
 #define ERR_SERVICESDOWN_440() ("Services down")
 
-#define ERR_USERNOTINCHANNEL_441(nick, channel)                                \
-  (std::string(nick) + " " + std::string(channel) +                            \
-   " They aren't on that channel")
+#define ERR_USERNOTINCHANNEL_441()                                \
+  ("No such user found")
 
 #define ERR_NOTONCHANNEL_442(channel)                                          \
   (std::string(channel) + " You're not on that channel")
