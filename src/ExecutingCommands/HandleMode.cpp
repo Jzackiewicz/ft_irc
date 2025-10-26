@@ -104,6 +104,26 @@ void _handleMode_i(t_parsed &_parsed, Client *requester, Channel *channel)
 	<< _parsed.tokens[2] <<"\033[0m" << std::endl;
 }
 
+void _handleMode_t(t_parsed &_parsed, Client *requester, Channel *channel)
+{
+	if (channel->checkIfOperator(requester) == false)
+	{
+		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
+		std::cout << "\033[97m" << requester->getNickname() 
+			<< "\033[91m tried change the channel's topic mode but didnt have "
+			<< "the operator rights to do so\033[0m" << std::endl;
+		return ;
+	}
+	if (_parsed.tokens[2][0] == '+')
+		channel->lockTopic();
+	else
+		channel->unlockTopic();
+	channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+	std::cout << "\033[97m" << requester->getNickname() 
+	<< "\033[92m set a new channel mode: \033[97m"
+	<< _parsed.tokens[2] <<"\033[0m" << std::endl;
+}
+
 // MODE requires the inclusion of i (channel), t, k, o, l
 // NOTE: Think if we want to handle each mode in separate function,
 // example -> move the o code to _handleMode_o and so on and just call them in
@@ -135,8 +155,8 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 		_handleMode_k(_parsed, requester, channel);
 	else if (_parsed.tokens.size() == 3 && (_parsed.tokens[2] == "-i" || _parsed.tokens[2] == "+i"))
 		_handleMode_i(_parsed, requester, channel);
-	// else if (_parsed.tokens.size() == 3 && (_parsed.tokens[2] == "-t" || _parsed.tokens[2] == "+t"))
-	// 	_handleMode_t(_parsed, requester, channel);
+	else if (_parsed.tokens.size() == 3 && (_parsed.tokens[2] == "-t" || _parsed.tokens[2] == "+t"))
+		_handleMode_t(_parsed, requester, channel);
 	else
 		return (badModeInput(requester, channel->getChannelName()));
 }
