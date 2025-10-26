@@ -6,6 +6,7 @@ static void badModeInput(Client *requester, std::string target)
 	std::cout << "\033[97m" << requester->getNickname() << "\033[91m used MODE incorrectly\033[0m" << std::endl;
 }
 
+// TODO rewrite _handleMode_o(), makeOperator(), and removeOperator(), to be more inline with the rest of the MODE functions.
 void _handleMode_o(t_parsed &_parsed, Client *requester, Channel *channel)
 {
 	Client *target = channel->getClientByName(_parsed.tokens[3]);
@@ -124,12 +125,8 @@ void _handleMode_t(t_parsed &_parsed, Client *requester, Channel *channel)
 	<< _parsed.tokens[2] <<"\033[0m" << std::endl;
 }
 
-// MODE requires the inclusion of i (channel), t, k, o, l
-// NOTE: Think if we want to handle each mode in separate function,
-// example -> move the o code to _handleMode_o and so on and just call them in
-// each case in vector
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
-{ // TODO: add i, t, k, and l functionality
+{
 	Client *requester;
 	Channel *channel;
 

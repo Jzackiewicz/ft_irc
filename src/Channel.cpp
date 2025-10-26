@@ -14,8 +14,7 @@ Channel::~Channel()
 {
 }
 
-// TODO: make all these functions
-// TODO: have the functions that can fail return something to indicate failure
+// TODO Make sure all the functions that can fail are protected from segfaulting.
 
 Client *Channel::getClientByName(std::string name)
 {
