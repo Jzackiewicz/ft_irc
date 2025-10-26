@@ -325,7 +325,7 @@
   ("No such user found")
 
 #define ERR_NOTONCHANNEL_442(channel)                                          \
-  (std::string(channel) + " You're not on that channel")
+  ("You're not on that channel")
 
 #define ERR_USERONCHANNEL_443(nick, channel)                                   \
   (std::string(nick) + " " + std::string(channel) + " is already on channel")
