@@ -21,14 +21,14 @@ class Channel
 	std::string _password; // blank = no password
 
   public:
-	Channel(std::string name, std::string topic, Client *founder);
+	Channel(std::string name, std::string topic, Client *founder, std::string password);
 	~Channel(void);
 
 	Client *getClientByName(std::string name);
 	Client *getClientByIndex(size_t index);
 	size_t getUserCount();
 	std::string getChannelNickList();
-	void joinChannel(Client *client);
+	void joinChannel(Client *client, std::string password);
 	void leaveChannel(Client *client);
 	bool checkIfConnected(Client *client);
 	bool checkIfOperator(Client *client);
@@ -67,6 +67,12 @@ class Channel
 	};
 
 	class AlreadyConnected : public std::exception
+	{
+	  public:
+		const char *what() const throw();
+	};
+
+	class BadChannelPassword : public std::exception
 	{
 	  public:
 		const char *what() const throw();

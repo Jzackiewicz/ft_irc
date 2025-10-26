@@ -1,7 +1,7 @@
 #include "../inc/Channel.hpp"
 
-Channel::Channel(std::string name, std::string topic, Client *founder)
-    : _name(name), _topic(topic), _user_limit(0), _invite_only(false), _locked_topic(false), _password("")
+Channel::Channel(std::string name, std::string topic, Client *founder, std::string password)
+    : _name(name), _topic(topic), _user_limit(0), _invite_only(false), _locked_topic(false), _password(password)
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
@@ -54,17 +54,24 @@ std::string Channel::getChannelNickList()
 	return (names_list);
 }
 
-void Channel::joinChannel(Client *client)
+void Channel::joinChannel(Client *client, std::string password)
 {
 	std::string output;
 	std::string names_list;
 
 	if (this->getUserCount() == this->_user_limit && _user_limit != 0)
 	{
-		IrcUtil::sendNumeric(client, "471", this->getChannelName(), ERR_CHANNELISFULL_471());
+		IrcUtil::sendNumeric(client, "471", this->_name, ERR_CHANNELISFULL_471());
 		throw(Channel::ChannelFull());
 	}
-	// TODO: add password check
+	if (password != this->_password)
+	{
+		if (this->_password != "")
+		{
+			IrcUtil::sendNumeric(client, "475", this->_name, ERR_BADCHANNELKEY_475());
+			throw(BadChannelPassword());
+		}
+	}
 	if (checkIfConnected(client) == false)
 		this->_clients.push_back(client);
 	else
@@ -266,4 +273,9 @@ const char *Channel::ChannelPrivate::what() const throw()
 const char *Channel::AlreadyConnected::what() const throw()
 {
 	return ("User Already Connected");
+}
+
+const char *Channel::BadChannelPassword::what() const throw()
+{
+	return ("User used an incorrect password");
 }

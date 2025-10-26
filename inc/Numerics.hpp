@@ -272,7 +272,7 @@
 #define ERR_NOSUCHSERVER_402(server) (std::string(server) + " No such server")
 
 #define ERR_NOSUCHCHANNEL_403(channel)                                         \
-  (std::string(channel) + " No such channel")
+  (std::string(channel) + "No such channel")
 
 #define ERR_CANNOTSENDTOCHAN_404(channel, reason)                              \
   (std::string(channel) + " " + std::string(reason))
@@ -354,8 +354,8 @@
 #define ERR_BANNEDFROMCHAN_474(channel)                                        \
   (std::string(channel) + " Cannot join channel (+b)")
 
-#define ERR_BADCHANNELKEY_475(channel)                                         \
-  (std::string(channel) + " Cannot join channel (+k)")
+#define ERR_BADCHANNELKEY_475()                                         \
+  ("Cannot join channel (+k)")
 
 #define ERR_BADCHANMASK_476(mask) (std::string(mask) + " Bad Channel Mask")
 

@@ -52,6 +52,37 @@ void _handleMode_l(t_parsed &_parsed, Client *requester, Channel *channel)
 	else
 		return badModeInput(requester, channel->getChannelName());
 }
+
+void _handleMode_k(t_parsed &_parsed, Client *requester, Channel *channel)
+{
+	if (channel->checkIfOperator(requester) == false)
+	{
+		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
+		std::cout << "\033[97m" << requester->getNickname() 
+			<< "\033[91m tried change the channel password but didn't have "
+			<< "the operator rights to do so\033[0m" << std::endl;
+		return ;
+	}
+	if (_parsed.tokens[2][0] == '+' && _parsed.tokens.size() == 4)
+	{
+		channel->setPassword(_parsed.tokens[3]);
+		channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+		std::cout << "\033[97m" << requester->getNickname() 
+		<< "\033[92m set a new channel password: \033[97m"
+		<< _parsed.tokens[3] <<"\033[0m" << std::endl;
+		return ;
+	}
+	else if (_parsed.tokens[2][0] == '-' && _parsed.tokens.size() == 3)
+	{
+		channel->setPassword("");
+		channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+		std::cout << "\033[97m" << requester->getNickname() 
+			<< "\033[92m removed password protection on a channel\033[0m" << std::endl;
+		return ;
+	}
+	else
+		return badModeInput(requester, channel->getChannelName());
+}
 // MODE requires the inclusion of i (channel), t, k, o, l
 // NOTE: Think if we want to handle each mode in separate function,
 // example -> move the o code to _handleMode_o and so on and just call them in
@@ -66,11 +97,16 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 	requester = _server.getClientByFd(_parsed.client_fd);
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (!channel)
+	{
+		IrcUtil::sendNumeric(requester, "403", _parsed.tokens[1], "No such channel");
 		return badModeInput(requester, _parsed.tokens[1]);
+	}
 	if (_parsed.tokens.size() == 4 && (_parsed.tokens[2] == "-o" || _parsed.tokens[2] == "+o"))
 		_handleMode_o(_parsed, requester, channel);
 	else if (_parsed.tokens.size() >= 3 && (_parsed.tokens[2] == "-l" || _parsed.tokens[2] == "+l"))
 		_handleMode_l(_parsed, requester, channel);
+	else if (_parsed.tokens.size() >= 3 && (_parsed.tokens[2] == "-k" || _parsed.tokens[2] == "+k"))
+		_handleMode_k(_parsed, requester, channel);
 	else
 		return badModeInput(requester, channel->getChannelName());
 }
