@@ -9,12 +9,25 @@ static void sendTopicRPL(Channel *channel, std::string channel_name, Client *cli
 		return (IrcUtil::sendNumeric(client, "332", "", RPL_TOPIC_332(channel_name, topic)));
 }
 
-static void changeTopic(s_parsed _parsed, Channel channel)
+static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
 {
+	std::string new_topic;
+	bool isLocked = channel->getLockedTopic();
 
-	bool isLocked = channel.getLockedTopic();
-	if (false == isLocked)
-	// finish this
+	if (_parsed.tokens.size() >= 3)
+		new_topic = _parsed.tokens[2];
+	else
+		new_topic = "";
+
+	if (channel->getTopic() == new_topic)
+		return;
+	if (isLocked && !channel->checkIfOperator(client))
+	{
+		IrcUtil::sendNumeric(client, "482", "", ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
+		return;
+	}
+	channel->setTopic(new_topic);
+	channel->broadcastToAll(client, ":" + client->getHostname() + " TOPIC " + channel->getChannelName() + " :" + new_topic + "\r\n");
 }
 
 void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
@@ -36,5 +49,5 @@ void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
 	if (2 == _parsed.tokens.size())
 		sendTopicRPL(channel, channel_name, client);
 	else
-	// changeTopic
+		changeTopic(_parsed, channel, client);
 }
