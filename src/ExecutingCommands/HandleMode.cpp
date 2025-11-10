@@ -2,7 +2,7 @@
 
 static void badModeInput(Client *requester, std::string target)
 {
-	IrcUtil::sendNumeric(requester, "696", target, "Invalid Mode");	
+	// IrcUtil::sendNumeric(requester, "696", target, "Invalid Mode");	
 	std::cout << "\033[97m" << requester->getNickname() << "\033[91m used MODE incorrectly\033[0m" << std::endl;
 }
 
@@ -125,18 +125,32 @@ void _handleMode_t(t_parsed &_parsed, Client *requester, Channel *channel)
 	<< _parsed.tokens[2] <<"\033[0m" << std::endl;
 }
 
+void _listModes(Client *requester, Channel *channel)
+{
+	std::string channelModes = channel->getModes();
+	std::string params;
+
+	
+	IrcUtil::sendNumeric(requester, "324", channel->getChannelName(),
+		RPL_CHANNELMODEIS_324(channel->getChannelName(), channelModes, ""));
+}
+
 void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 {
-	Client *requester;
-	Channel *channel;
+	Client	*requester;
+	Channel	*channel;
+	char	newMode;
 
-	if (_parsed.tokens.size() < 2)
-		return (badModeInput(requester, requester->getServerName()));
 	requester = _server.getClientByFd(_parsed.client_fd);
+	if (_parsed.tokens.size() < 2)
+	{
+		IrcUtil::sendNumeric(requester, "461", "MODE", ERR_NEEDMOREPARAMS_461("MODE"));
+		return (badModeInput(requester, _parsed.tokens[0]));
+	}
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (!channel)
 	{
-		IrcUtil::sendNumeric(requester, "403", _parsed.tokens[1], "No such channel");
+		IrcUtil::sendNumeric(requester, "403", _parsed.tokens[1], ERR_NOSUCHCHANNEL_403(_parsed.tokens[1]));
 		return (badModeInput(requester, _parsed.tokens[1]));
 	}
 	if (channel->checkIfConnected(requester) == false)
@@ -144,16 +158,37 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 		IrcUtil::sendNumeric(requester, "442", channel->getChannelName(), ERR_NOTONCHANNEL_442());
 		return (badModeInput(requester, _parsed.tokens[1]));
 	}
+	if (_parsed.tokens.size() == 2)
+	{
+		_listModes(requester, channel);
+		return ;
+	}
 	if (_parsed.tokens.size() == 4 && (_parsed.tokens[2] == "-o" || _parsed.tokens[2] == "+o"))
+	{
 		_handleMode_o(_parsed, requester, channel);
+		newMode = 'o';
+	}
 	else if (_parsed.tokens.size() >= 3 && (_parsed.tokens[2] == "-l" || _parsed.tokens[2] == "+l"))
+	{
 		_handleMode_l(_parsed, requester, channel);
+		newMode = 'l';
+	}	
 	else if (_parsed.tokens.size() >= 3 && (_parsed.tokens[2] == "-k" || _parsed.tokens[2] == "+k"))
+	{
 		_handleMode_k(_parsed, requester, channel);
+		newMode = 'k';
+	}	
 	else if (_parsed.tokens.size() == 3 && (_parsed.tokens[2] == "-i" || _parsed.tokens[2] == "+i"))
+	{
 		_handleMode_i(_parsed, requester, channel);
+		newMode = 'i';
+	}	
 	else if (_parsed.tokens.size() == 3 && (_parsed.tokens[2] == "-t" || _parsed.tokens[2] == "+t"))
+	{
 		_handleMode_t(_parsed, requester, channel);
+		newMode = 't';
+	}	
 	else
 		return (badModeInput(requester, channel->getChannelName()));
+	channel->changeModes(newMode);
 }

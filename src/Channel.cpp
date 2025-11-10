@@ -1,7 +1,7 @@
 #include "../inc/Channel.hpp"
 
 Channel::Channel(std::string name, std::string topic, Client *founder, std::string password)
-    : _name(name), _topic(topic), _user_limit(0), _invite_only(false), _locked_topic(false), _password(password)
+    : _name(name), _topic(topic), _user_limit(0), _invite_only(false), _locked_topic(false), _password(password), _modes("")
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
@@ -247,6 +247,17 @@ void Channel::setPassword(std::string new_password)
 	this->_password = new_password;
 }
 
+void Channel::changeModes(char new_mode)
+{
+	if (this->_modes.find(new_mode) == std::string::npos)
+		this->_modes += new_mode;
+	else
+	{
+		size_t pos = this->_modes.find(new_mode);;
+		this->_modes.erase(pos, 1);
+	}
+}
+
 std::string Channel::getChannelName(void) const
 {
 	return (this->_name);
@@ -260,6 +271,11 @@ std::string Channel::getTopic() const
 bool Channel::getLockedTopic(void) const
 {
 	return (_locked_topic);
+}
+
+std::string Channel::getModes(void) const
+{
+	return (_modes);
 }
 
 void Channel::broadcastToAll(Client *_sender, std::string raw)

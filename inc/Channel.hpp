@@ -19,6 +19,7 @@ class Channel
 	bool _invite_only;
 	bool _locked_topic;
 	std::string _password; // blank = no password
+	std::string _modes;
 
   public:
 	Channel(std::string name, std::string topic, Client *founder, std::string password);
@@ -43,9 +44,11 @@ class Channel
 	void removeOperator(Client *_target, Client *_requester);
 	void setUserLimit(size_t new_user_limit);
 	void setPassword(std::string new_password);
+	void changeModes(char new_mode);
 	std::string getChannelName(void) const;
 	std::string getTopic(void) const;
 	bool getLockedTopic(void) const;
+	std::string getModes(void) const;
 
 	void broadcastToAll(Client *_sender, std::string message);
 	void broadcastToOthers(Client *_sender, std::string message);
