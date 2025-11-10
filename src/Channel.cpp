@@ -123,11 +123,14 @@ bool Channel::checkIfOperator(Client *client)
 void Channel::kick(Client *_target, Client *_requester)
 {
 	if (checkIfOperator(_requester) == false)
-	{	// TODO when sending errors, they end up in the main chat instead of channel chat. Check if that is OK.
+	{ // TODO when sending errors, they end up in the main chat instead of channel chat. Check if that is OK.
 		IrcUtil::sendNumeric(_requester, "482", this->_name, "You're not channel operator");
 		throw(NoPermissions());
 	}
-	if (checkIfConnected(_target) == false || checkIfConnected(_requester) == false) //TODO check everywhere for whether the requester is connected. I'm sure we have a lot of gaps where users can do stuff in channels they aren't connected to 
+	if (checkIfConnected(_target) == false ||
+	    checkIfConnected(_requester) ==
+	        false) // TODO check everywhere for whether the requester is connected. I'm sure we have a lot of gaps where
+	               // users can do stuff in channels they aren't connected to
 	{
 		IrcUtil::sendNumeric(_requester, "441", this->_name, ERR_USERNOTINCHANNEL_441());
 		throw(NotConnected());
@@ -244,9 +247,19 @@ void Channel::setPassword(std::string new_password)
 	this->_password = new_password;
 }
 
-std::string Channel::getChannelName(void)
+std::string Channel::getChannelName(void) const
 {
 	return (this->_name);
+}
+
+std::string Channel::getTopic() const
+{
+	return (this->_topic);
+}
+
+bool Channel::getLockedTopic(void) const
+{
+	return (_locked_topic);
 }
 
 void Channel::broadcastToAll(Client *_sender, std::string raw)

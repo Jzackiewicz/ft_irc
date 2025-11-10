@@ -1,12 +1,12 @@
 #pragma once
 #include "Client.hpp"
 #include "IrcUtil.hpp"
+#include "Numerics.hpp"
 #include <exception>
 #include <iostream>
 #include <string>
 #include <sys/socket.h>
 #include <vector>
-#include "Numerics.hpp"
 
 class Channel
 {
@@ -43,7 +43,9 @@ class Channel
 	void removeOperator(Client *_target, Client *_requester);
 	void setUserLimit(size_t new_user_limit);
 	void setPassword(std::string new_password);
-	std::string getChannelName(void);
+	std::string getChannelName(void) const;
+	std::string getTopic(void) const;
+	bool getLockedTopic(void) const;
 
 	void broadcastToAll(Client *_sender, std::string message);
 	void broadcastToOthers(Client *_sender, std::string message);
