@@ -15,6 +15,17 @@ static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
 	bool isLocked = channel->getLockedTopic();
 
 	if (_parsed.tokens.size() >= 3)
+		// TODO: if there are 3 tokens (with : being the third concatanate all
+		// the remeining tokens to make the topic longer than 1 word [and remove
+		// the : from the topic itself])
+		// EXAMPLE:
+		//   TOPIC #test :New topic          ; Setting the topic on "#test" to
+		//                                 "New topic".
+		//
+		// TOPIC #test :                   ; Clearing the topic on "#test"
+		//
+		// TOPIC #test                     ; Checking the topic for "#test"
+		//
 		new_topic = _parsed.tokens[2];
 	else
 		new_topic = "";
@@ -27,7 +38,8 @@ static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
 		return;
 	}
 	channel->setTopic(new_topic);
-	channel->broadcastToAll(client, ":" + client->getHostname() + " TOPIC " + channel->getChannelName() + " :" + new_topic + "\r\n");
+	channel->broadcastToAll(client, ":" + client->getHostname() + " TOPIC " + channel->getChannelName() + " :" +
+	                                    new_topic + "\r\n");
 }
 
 void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
