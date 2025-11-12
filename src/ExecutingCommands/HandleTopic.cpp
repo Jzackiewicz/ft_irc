@@ -9,26 +9,26 @@ static void sendTopicRPL(Channel *channel, std::string channel_name, Client *cli
 		return (IrcUtil::sendNumeric(client, "332", "", RPL_TOPIC_332(channel_name, topic)));
 }
 
-static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
+static std::string determineTopic(s_parsed _parsed)
 {
 	std::string new_topic;
-	bool isLocked = channel->getLockedTopic();
 
-	if (_parsed.tokens.size() >= 3)
-		// TODO: if there are 3 tokens (with : being the third concatanate all
-		// the remeining tokens to make the topic longer than 1 word [and remove
-		// the : from the topic itself])
-		// EXAMPLE:
-		//   TOPIC #test :New topic          ; Setting the topic on "#test" to
-		//                                 "New topic".
-		//
-		// TOPIC #test :                   ; Clearing the topic on "#test"
-		//
-		// TOPIC #test                     ; Checking the topic for "#test"
-		//
-		new_topic = _parsed.tokens[2];
-	else
+	if (_parsed.tokens.size() == 3 && _parsed.tokens[2] == ":")
 		new_topic = "";
+	else
+	{
+		std::string::size_type start = _parsed.rawInput.find(_parsed.tokens[2]);
+		if (':' == _parsed.rawInput[start])
+			start++;
+		new_topic = _parsed.rawInput.substr(start);
+	}
+	return (new_topic);
+}
+
+static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
+{
+	std::string new_topic = determineTopic(_parsed);
+	bool isLocked = channel->getLockedTopic();
 
 	if (channel->getTopic() == new_topic)
 		return;
