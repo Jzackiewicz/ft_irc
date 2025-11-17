@@ -347,8 +347,8 @@
 #define ERR_UNKNOWNMODE_472(mode)                                              \
   (std::string(mode) + " is unknown mode char to me")
 
-#define ERR_INVITEONLYCHAN_473(channel)                                        \
-  (std::string(channel) + " Cannot join channel (+i)")
+#define ERR_INVITEONLYCHAN_473()                                        \
+  ("Cannot join channel (+i)")
 
 #define ERR_BANNEDFROMCHAN_474(channel)                                        \
   (std::string(channel) + " Cannot join channel (+b)")
