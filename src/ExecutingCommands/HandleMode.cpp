@@ -1,5 +1,7 @@
 #include "CommandExecutor.hpp"
 
+// TODO have every mode confirm to the user that the mode has been changed
+
 static void badModeInput(Client *requester, std::string target)
 {
 	// IrcUtil::sendNumeric(requester, "696", target, "Invalid Mode");	
