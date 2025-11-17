@@ -53,7 +53,7 @@ void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
 	Channel *channel = _server.getChannelByName(channel_name);
 
 	if (NULL == channel)
-		return (IrcUtil::sendNumeric(client, "403", "", ERR_NOSUCHCHANNEL_403(channel_name)));
+		return (IrcUtil::sendNumeric(client, "403", "", ERR_NOSUCHCHANNEL_403()));
 
 	if (false == channel->checkIfConnected(client))
 		return (IrcUtil::sendNumeric(client, "442", "", ERR_NOTONCHANNEL_442(channel_name)));
