@@ -78,7 +78,7 @@ void Channel::joinChannel(Client *client, std::string password)
 	this->broadcastToAll(client, ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
 	if (this->_topic == "No topic is set")
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
-	else // TODO: run a test case in which this is triggered
+	else
 		IrcUtil::sendNumeric(client, "332", this->_name, "<" + this->_topic + ">");
 
 	names_list = this->getChannelNickList();
