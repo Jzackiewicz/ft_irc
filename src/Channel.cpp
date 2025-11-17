@@ -53,6 +53,26 @@ std::string Channel::getChannelNickList()
 	return (names_list);
 }
 
+void Channel::inviteToChannel(Client *_target, Client *_requester)
+{ // TODO not the best order to do things, I should send the messages after both for loops really.
+	for (size_t i = 0; i < this->_clients.size(); i++)
+	{
+		if (this->_clients[i] == _target)
+			return (IrcUtil::sendNumeric(_requester, "443", _name,
+				ERR_USERONCHANNEL_443(_target->getNickname(), _name)));
+	}
+	IrcUtil::sendNumeric(_target, "341", _name, "You have been invited by "
+						+ _requester->getNickname());
+	IrcUtil::sendNumeric(_requester, "341", _name, "Invite Sent to "
+						+ _target->getNickname());
+	for (size_t i = 0; i < this->_invited_clients.size(); i++)
+	{
+		if (this->_invited_clients[i] == _target)
+			return;
+	}
+	_invited_clients.push_back(_target);
+}
+
 void Channel::joinChannel(Client *client, std::string password)
 {
 	std::string output;
@@ -105,6 +125,16 @@ bool Channel::checkIfConnected(Client *client)
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
 		if (this->_clients[i] == client)
+			return (true);
+	}
+	return (false);
+}
+
+bool Channel::checkIfInvited(Client *client)
+{
+	for (size_t i = 0; i < this->_invited_clients.size(); i++)
+	{
+		if (this->_invited_clients[i] == client)
 			return (true);
 	}
 	return (false);
