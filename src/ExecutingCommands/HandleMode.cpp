@@ -150,7 +150,7 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (!channel)
 	{
-		IrcUtil::sendNumeric(requester, "403", _parsed.tokens[1], ERR_NOSUCHCHANNEL_403(_parsed.tokens[1]));
+		IrcUtil::sendNumeric(requester, "403", _parsed.tokens[1], ERR_NOSUCHCHANNEL_403());
 		return (badModeInput(requester, _parsed.tokens[1]));
 	}
 	if (channel->checkIfConnected(requester) == false)

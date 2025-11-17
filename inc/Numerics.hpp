@@ -271,8 +271,8 @@
 
 #define ERR_NOSUCHSERVER_402(server) (std::string(server) + " No such server")
 
-#define ERR_NOSUCHCHANNEL_403(channel)                                         \
-  (std::string(channel) + "No such channel")
+#define ERR_NOSUCHCHANNEL_403()                                         \
+  ("No such channel")
 
 #define ERR_CANNOTSENDTOCHAN_404(channel, reason)                              \
   (std::string(channel) + " " + std::string(reason))
