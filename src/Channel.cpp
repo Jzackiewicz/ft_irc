@@ -273,9 +273,14 @@ bool Channel::getLockedTopic(void) const
 	return (_locked_topic);
 }
 
-std::string Channel::getModes(void) const
-{
+std::string Channel::getModes(void) const // TODO _modes is empty when I use it to check for invite only
+{ // I will be making a getinvitemode function while this doesn't work since I CBA to get this whole system working
 	return (_modes);
+}
+
+bool Channel::getInviteOnly(void) const
+{
+	return (_invite_only);
 }
 
 void Channel::broadcastToAll(Client *_sender, std::string raw)
@@ -326,4 +331,9 @@ const char *Channel::NoPermissions::what() const throw()
 const char *Channel::NotConnected::what() const throw()
 {
 	return ("User is not connected to the channel");
+}
+
+const char *Channel::InviteOnly::what() const throw()
+{
+	return ("Channel is invite only");
 }

@@ -48,7 +48,9 @@ class Channel
 	std::string getChannelName(void) const;
 	std::string getTopic(void) const;
 	bool getLockedTopic(void) const;
+	bool getInviteOnly(void) const;
 	std::string getModes(void) const;
+	
 
 	void broadcastToAll(Client *_sender, std::string message);
 	void broadcastToOthers(Client *_sender, std::string message);
@@ -90,6 +92,12 @@ class Channel
 	};
 
 	class NotConnected : public std::exception
+	{
+	  public:
+		const char *what() const throw();
+	};
+
+	class InviteOnly : public std::exception
 	{
 	  public:
 		const char *what() const throw();
