@@ -183,7 +183,7 @@
 #define RPL_WHOISACCOUNT_330(nick, account)                                    \
   (std::string(nick) + " is logged in as " + std::string(account))
 
-#define RPL_NOTOPIC_331(channel) (std::string(channel) + " No topic is set")
+#define RPL_NOTOPIC_331() ("No topic is set")
 
 #define RPL_TOPIC_332(channel, topic)                                          \
   (std::string(channel) + " " + std::string(topic))

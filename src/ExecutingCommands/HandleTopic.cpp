@@ -4,9 +4,9 @@ static void sendTopicRPL(Channel *channel, std::string channel_name, Client *cli
 {
 	std::string topic = channel->getTopic();
 	if (topic == "")
-		return (IrcUtil::sendNumeric(client, "331", "", RPL_NOTOPIC_331(channel_name)));
+		return (IrcUtil::sendNumeric(client, "331", channel_name, RPL_NOTOPIC_331()));
 	else
-		return (IrcUtil::sendNumeric(client, "332", "", RPL_TOPIC_332(channel_name, topic)));
+		return (IrcUtil::sendNumeric(client, "332", channel_name, topic));
 }
 
 static std::string determineTopic(s_parsed _parsed)
@@ -40,6 +40,11 @@ static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
 	channel->setTopic(new_topic);
 	channel->broadcastToAll(client, ":" + client->getHostname() + " TOPIC " + channel->getChannelName() + " :" +
 	                                    new_topic + "\r\n");
+	std::cout << "\033[97m" << client->getNickname()
+		<< "\033[92m has successfully changed the topic for \033[97m"
+		<< channel->getChannelName() << "\033[0m" 
+		<< "\033[92m to  \033[97m"
+		<< channel->getTopic() << "\033[0m" << std::endl;
 }
 
 void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
