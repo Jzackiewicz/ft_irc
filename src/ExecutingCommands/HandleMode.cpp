@@ -1,14 +1,10 @@
 #include "CommandExecutor.hpp"
 
-// TODO have every mode confirm to the user that the mode has been changed
-
 static void badModeInput(Client *requester, std::string target)
 {
-	// IrcUtil::sendNumeric(requester, "696", target, "Invalid Mode");	
 	std::cout << "\033[97m" << requester->getNickname() << "\033[91m used MODE incorrectly\033[0m" << std::endl;
 }
 
-// TODO rewrite _handleMode_o(), makeOperator(), and removeOperator(), to be more inline with the rest of the MODE functions.
 void _handleMode_o(t_parsed &_parsed, Client *requester, Channel *channel)
 {
 	Client *target = channel->getClientByName(_parsed.tokens[3]);
@@ -18,6 +14,10 @@ void _handleMode_o(t_parsed &_parsed, Client *requester, Channel *channel)
 	if (_parsed.tokens[2][0] == '-')
 		return channel->removeOperator(target, requester);
 }
+
+// TODO Should we really print "sets mode +t" if the t mode was already set as +t?
+// 	for example if the topic is locked with +t, then if somebody uses /mode +t
+//	(which would change nothing), should we really print "sets mode +t"?
 
 void _handleMode_l(t_parsed &_parsed, Client *requester, Channel *channel)
 {
@@ -98,8 +98,6 @@ void _handleMode_t(t_parsed &_parsed, Client *requester, Channel *channel)
 void _listModes(Client *requester, Channel *channel)
 {
 	std::string channelModes = channel->getModes();
-	std::string params;
-
 	
 	IrcUtil::sendNumeric(requester, "324", channel->getChannelName(),
 		RPL_CHANNELMODEIS_324(channel->getChannelName(), channelModes, ""));
