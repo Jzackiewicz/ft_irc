@@ -208,7 +208,7 @@ void Channel::makeOperator(Client *_target, Client *_requester)
 	{
 		std::string output;
 
-		output = ":" + _target->getHostname() + " MODE " + this->_name + " +o " + _target->getNickname() + "\r\n";
+		output = ":" + _requester->getHostname() + " MODE " + this->_name + " +o " + _target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
 			IrcUtil::sendRaw(_clients[i], output);
 		this->_operators.push_back(_target);
@@ -249,11 +249,11 @@ void Channel::removeOperator(Client *_target, Client *_requester)
 				this->_operators.erase(this->_operators.begin() + i);
 			}
 		}
-		output = ":" + _target->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n";
+		output = ":" + _requester->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n";
 		for (size_t i = 0; i < this->_clients.size(); i++)
 			IrcUtil::sendRaw(_clients[i], output);
 
-		std::cout << "\033[97m" << _target->getNickname()
+		std::cout << "\033[97m" << _requester->getNickname()
 		          << "\033[92m removed operator rights for \033[97m" + _target->getNickname()
 		          << +"\033[92m in \033[97m" + this->_name + "\033[0m" << std::endl;
 	}
