@@ -21,14 +21,6 @@ void _handleMode_o(t_parsed &_parsed, Client *requester, Channel *channel)
 
 void _handleMode_l(t_parsed &_parsed, Client *requester, Channel *channel)
 {
-	if (channel->checkIfOperator(requester) == false)
-	{
-		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
-		std::cout << "\033[97m" << requester->getNickname() 
-			<< "\033[91m tried change the user limit but didn't have "
-			<< "the operator rights to do so\033[0m" << std::endl;
-		return ;
-	}
 	if (_parsed.tokens[2][0] == '+' && _parsed.tokens.size() == 4)
 	{
 		int	size = atoi(_parsed.tokens[3].c_str());
@@ -58,14 +50,6 @@ void _handleMode_l(t_parsed &_parsed, Client *requester, Channel *channel)
 
 void _handleMode_k(t_parsed &_parsed, Client *requester, Channel *channel)
 {
-	if (channel->checkIfOperator(requester) == false)
-	{
-		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
-		std::cout << "\033[97m" << requester->getNickname() 
-			<< "\033[91m tried change the channel password but didn't have "
-			<< "the operator rights to do so\033[0m" << std::endl;
-		return ;
-	}
 	if (_parsed.tokens[2][0] == '+' && _parsed.tokens.size() == 4)
 	{
 		channel->setPassword(_parsed.tokens[3]);
@@ -89,14 +73,6 @@ void _handleMode_k(t_parsed &_parsed, Client *requester, Channel *channel)
 
 void _handleMode_i(t_parsed &_parsed, Client *requester, Channel *channel)
 {
-	if (channel->checkIfOperator(requester) == false)
-	{
-		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
-		std::cout << "\033[97m" << requester->getNickname() 
-			<< "\033[91m tried change the channel's invite mode but didnt have "
-			<< "the operator rights to do so\033[0m" << std::endl;
-		return ;
-	}
 	if (_parsed.tokens[2][0] == '+')
 		channel->enableInviteOnly();
 	else
@@ -109,14 +85,6 @@ void _handleMode_i(t_parsed &_parsed, Client *requester, Channel *channel)
 
 void _handleMode_t(t_parsed &_parsed, Client *requester, Channel *channel)
 {
-	if (channel->checkIfOperator(requester) == false)
-	{
-		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
-		std::cout << "\033[97m" << requester->getNickname() 
-			<< "\033[91m tried change the channel's topic mode but didnt have "
-			<< "the operator rights to do so\033[0m" << std::endl;
-		return ;
-	}
 	if (_parsed.tokens[2][0] == '+')
 		channel->lockTopic();
 	else
@@ -159,6 +127,13 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 	{
 		IrcUtil::sendNumeric(requester, "442", channel->getChannelName(), ERR_NOTONCHANNEL_442());
 		return (badModeInput(requester, _parsed.tokens[1]));
+	}
+	if (channel->checkIfOperator(requester) == false)
+	{
+		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
+		std::cout << "\033[97m" << requester->getNickname()	<< "\033[91m tried to use mode for \033[97m"
+			<< channel->getChannelName() << "\033[0m" << "\033[91m but didn't have permissions to do so\033[0m" << std::endl;
+		return ;
 	}
 	if (_parsed.tokens.size() == 2)
 	{
