@@ -4,9 +4,9 @@ static void sendTopicRPL(Channel *channel, std::string channel_name, Client *cli
 {
 	std::string topic = channel->getTopic();
 	if (topic == "")
-		return (IrcUtil::sendNumeric(client, "331", "", RPL_NOTOPIC_331(channel_name)));
+		return (IrcUtil::sendNumeric(client, "331", channel_name, RPL_NOTOPIC_331()));
 	else
-		return (IrcUtil::sendNumeric(client, "332", "", RPL_TOPIC_332(channel_name, topic)));
+		return (IrcUtil::sendNumeric(client, "332", channel_name, topic));
 }
 
 static std::string determineTopic(s_parsed _parsed)
