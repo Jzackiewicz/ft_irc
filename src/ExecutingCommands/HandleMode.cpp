@@ -27,7 +27,7 @@ void _handleMode_l(t_parsed &_parsed, Client *requester, Channel *channel)
 		if (size > 0)
 		{
 			channel->setUserLimit(size);
-			channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+			channel->broadcastToAll(requester, ":" + requester->getHostname() + " " + _parsed.rawInput + "\r\n");
 			std::cout << "\033[97m" << requester->getNickname() 
 			<< "\033[92m set a new user limit of \033[97m"
 			<< size <<"\033[0m" << std::endl;
@@ -39,7 +39,7 @@ void _handleMode_l(t_parsed &_parsed, Client *requester, Channel *channel)
 	else if (_parsed.tokens[2][0] == '-' && _parsed.tokens.size() == 3)
 	{
 		channel->setUserLimit(0);
-		channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+		channel->broadcastToAll(requester, ":" + requester->getHostname() + " " + _parsed.rawInput + "\r\n");
 		std::cout << "\033[97m" << requester->getNickname() 
 			<< "\033[92m removed a user limit\033[0m" << std::endl;
 		return ;
@@ -53,7 +53,7 @@ void _handleMode_k(t_parsed &_parsed, Client *requester, Channel *channel)
 	if (_parsed.tokens[2][0] == '+' && _parsed.tokens.size() == 4)
 	{
 		channel->setPassword(_parsed.tokens[3]);
-		channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+		channel->broadcastToAll(requester, ":" + requester->getHostname() + " " + _parsed.rawInput + "\r\n");
 		std::cout << "\033[97m" << requester->getNickname() 
 		<< "\033[92m set a new channel password: \033[97m"
 		<< _parsed.tokens[3] <<"\033[0m" << std::endl;
@@ -62,7 +62,7 @@ void _handleMode_k(t_parsed &_parsed, Client *requester, Channel *channel)
 	else if (_parsed.tokens[2][0] == '-' && _parsed.tokens.size() == 3)
 	{
 		channel->setPassword("");
-		channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+		channel->broadcastToAll(requester, ":" + requester->getHostname() + " " + _parsed.rawInput + "\r\n");
 		std::cout << "\033[97m" << requester->getNickname() 
 			<< "\033[92m removed password protection on a channel\033[0m" << std::endl;
 		return ;
@@ -77,7 +77,7 @@ void _handleMode_i(t_parsed &_parsed, Client *requester, Channel *channel)
 		channel->enableInviteOnly();
 	else
 		channel->disableInviteOnly();
-	channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+	channel->broadcastToAll(requester, ":" + requester->getHostname() + " " + _parsed.rawInput + "\r\n");
 	std::cout << "\033[97m" << requester->getNickname() 
 	<< "\033[92m set a new channel mode: \033[97m"
 	<< _parsed.tokens[2] <<"\033[0m" << std::endl;
@@ -89,7 +89,7 @@ void _handleMode_t(t_parsed &_parsed, Client *requester, Channel *channel)
 		channel->lockTopic();
 	else
 		channel->unlockTopic();
-	channel->broadcastToAll(requester, ":" + requester->getServerName() + " " + _parsed.rawInput + "\r\n");
+	channel->broadcastToAll(requester, ":" + requester->getHostname() + " " + _parsed.rawInput + "\r\n");
 	std::cout << "\033[97m" << requester->getNickname() 
 	<< "\033[92m set a new channel mode: \033[97m"
 	<< _parsed.tokens[2] <<"\033[0m" << std::endl;
