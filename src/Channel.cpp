@@ -204,71 +204,41 @@ void Channel::unlockTopic()
 
 void Channel::makeOperator(Client *_target, Client *_requester)
 {
-	if (this->checkIfOperator(_target) == false && (!_requester || this->checkIfOperator(_requester) == true))
+	if (this->checkIfOperator(_target) == false)
 	{
-		std::string output;
-
-		output = ":" + _target->getHostname() + " MODE " + this->_name + " +o " + _target->getNickname() + "\r\n";
-		for (size_t i = 0; i < this->_clients.size(); i++)
-			IrcUtil::sendRaw(_clients[i], output);
-		this->_operators.push_back(_target);
 		if (!_requester)
 		{
-			std::cout << "\033[97m" << _target->getNickname()
-			          << "\033[92m became operator by default for the channel \033[97m" << this->_name << "\033[0m"
-			          << std::endl;
-			return;
+			_requester = _target;
+			std::cout << "\033[97m" << _target->getNickname() << "\033[92m became operator by default for the channel \033[97m"
+			<< this->_name << "\033[0m" << std::endl;
 		}
-		std::cout << "\033[97m" << _requester->getNickname() << "\033[92m gave \033[97m" << _target->getNickname()
+		else
+			std::cout << "\033[97m" << _requester->getNickname() << "\033[92m gave \033[97m" << _target->getNickname()
 		          << "\033[92m operator rights for the channel \033[97m" << this->_name << "\033[0m" << std::endl;
-	}
-	else if (this->checkIfOperator(_target) == true && this->checkIfOperator(_requester) == true)
-	{
-		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried to give operator rights to \033[97m"
-		          << _target->getNickname() << "\033[91m but \033[97m" << _target->getNickname()
-		          << "\033[91m already had operator rights\033[0m" << std::endl;
+		broadcastToAll(_requester, ":" + _requester->getHostname() + " MODE " + this->_name + " +o " + _target->getNickname() + "\r\n");
+		this->_operators.push_back(_target);
 	}
 	else
-	{
-		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried to make \033[97m"
-		          << _target->getNickname() << "\033[91m an operator, but didn't have operator rights\033[0m"
-		          << std::endl;
-	}
+		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried to give operator rights to \033[97m"
+		    	<< _target->getNickname() << "\033[91m but \033[97m" << _target->getNickname()
+		        	<< "\033[91m already had operator rights\033[0m" << std::endl;
 }
 
 void Channel::removeOperator(Client *_target, Client *_requester)
 {
-	if (this->checkIfOperator(_target) == true && this->checkIfOperator(_requester) == true)
+	if (this->checkIfOperator(_target) == true)
 	{
-		std::string output;
-
 		for (size_t i = 0; i < this->_operators.size(); i++)
-		{
 			if (this->_operators[i]->getUsername() == _target->getUsername())
-			{
 				this->_operators.erase(this->_operators.begin() + i);
-			}
-		}
-		output = ":" + _target->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n";
-		for (size_t i = 0; i < this->_clients.size(); i++)
-			IrcUtil::sendRaw(_clients[i], output);
-
-		std::cout << "\033[97m" << _target->getNickname()
-		          << "\033[92m removed operator rights for \033[97m" + _target->getNickname()
+		broadcastToAll(_requester, ":" + _requester->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n");
+		std::cout << "\033[97m" << _requester->getNickname() << "\033[92m removed operator rights for \033[97m" + _target->getNickname()
 		          << +"\033[92m in \033[97m" + this->_name + "\033[0m" << std::endl;
 	}
-	else if (this->checkIfOperator(_target) == false && this->checkIfOperator(_requester) == true)
-	{
-		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried remove operator rights for \033[97m"
-		          << _target->getNickname() << "\033[91m but \033[97m" << _target->getNickname()
-		          << "\033[91m already isn't an operator\033[0m" << std::endl;
-	}
 	else
-	{
 		std::cout << "\033[97m" << _requester->getNickname() << "\033[91m tried remove operator rights for \033[97m"
-		          << _target->getNickname() << "\033[91m but \033[97m" << _requester->getNickname()
-		          << "\033[91m didn't have the operator rights to do so\033[0m" << std::endl;
-	}
+		        << _target->getNickname() << "\033[91m but \033[97m" << _target->getNickname()
+		        	<< "\033[91m already isn't an operator\033[0m" << std::endl;
 }
 
 void Channel::setUserLimit(size_t new_user_limit)
@@ -317,7 +287,7 @@ bool Channel::getInviteOnly(void) const
 	return (_invite_only);
 }
 
-void Channel::broadcastToAll(Client *_sender, std::string raw)
+void Channel::broadcastToAll(Client *_sender, std::string raw) //TODO remove unused variables
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
 		IrcUtil::sendRaw(_clients[i], raw);
