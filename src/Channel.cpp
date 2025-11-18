@@ -65,6 +65,11 @@ void Channel::inviteToChannel(Client *_target, Client *_requester)
 						+ _requester->getNickname());
 	IrcUtil::sendNumeric(_requester, "341", _name, "Invite Sent to "
 						+ _target->getNickname());
+	std::cout << "\033[97m" << _requester->getNickname()
+		<< "\033[92m has successfully invited \033[97m"
+		<< _target->getNickname() << "\033[0m" 
+		<< "\033[92m to the channel \033[97m"
+		<< _name << "\033[0m" << std::endl;
 	for (size_t i = 0; i < this->_invited_clients.size(); i++)
 	{
 		if (this->_invited_clients[i] == _target)
