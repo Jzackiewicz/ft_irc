@@ -71,7 +71,7 @@ void sendToChannel(Server &_server, Client *sender, const std::string &target, c
 	Channel *channel = _server.getChannelByName(target);
 	if (!channel)
 	{
-		IrcUtil::sendNumeric(sender, "403", target, ERR_NOSUCHCHANNEL_403(target));
+		IrcUtil::sendNumeric(sender, "403", target, ERR_NOSUCHCHANNEL_403());
 		return;
 	}
 	if (channel->getClientByName(sender->getNickname()) == NULL)

@@ -14,6 +14,7 @@ class Channel
 	std::string _name;
 	std::string _topic;
 	std::vector<Client *> _clients;
+	std::vector<Client *> _invited_clients;
 	std::vector<Client *> _operators;
 	size_t _user_limit; // 0 = no limit
 	bool _invite_only;
@@ -29,9 +30,11 @@ class Channel
 	Client *getClientByIndex(size_t index);
 	size_t getUserCount();
 	std::string getChannelNickList();
+	void inviteToChannel(Client *_target, Client *_requester);
 	void joinChannel(Client *client, std::string password);
 	void leaveChannel(Client *client);
 	bool checkIfConnected(Client *client);
+	bool checkIfInvited(Client *client);
 	bool checkIfOperator(Client *client);
 	void kick(Client *_target, Client *_requester);
 	void setTopic(std::string new_topic);
@@ -48,7 +51,9 @@ class Channel
 	std::string getChannelName(void) const;
 	std::string getTopic(void) const;
 	bool getLockedTopic(void) const;
+	bool getInviteOnly(void) const;
 	std::string getModes(void) const;
+	
 
 	void broadcastToAll(Client *_sender, std::string message);
 	void broadcastToOthers(Client *_sender, std::string message);
@@ -90,6 +95,12 @@ class Channel
 	};
 
 	class NotConnected : public std::exception
+	{
+	  public:
+		const char *what() const throw();
+	};
+
+	class InviteOnly : public std::exception
 	{
 	  public:
 		const char *what() const throw();

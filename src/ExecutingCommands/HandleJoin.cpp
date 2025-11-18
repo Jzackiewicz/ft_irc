@@ -20,6 +20,11 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	{
 		try
 		{
+			if (channel->getInviteOnly() == true && channel->checkIfInvited(client) == false)
+			{
+					IrcUtil::sendNumeric(client, "473", channel->getChannelName(), ERR_INVITEONLYCHAN_473());
+					throw (Channel::InviteOnly());
+			}
 			channel->joinChannel(client, channel_password);
 			std::cout << "\033[97m" << client->getNickname()
 			          << "\033[92m joined an existing channel named \033[97m" << channel->getChannelName() << "\033[0m"

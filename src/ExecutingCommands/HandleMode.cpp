@@ -1,5 +1,7 @@
 #include "CommandExecutor.hpp"
 
+// TODO have every mode confirm to the user that the mode has been changed
+
 static void badModeInput(Client *requester, std::string target)
 {
 	// IrcUtil::sendNumeric(requester, "696", target, "Invalid Mode");	
@@ -150,7 +152,7 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 	channel = _server.getChannelByName(_parsed.tokens[1]);
 	if (!channel)
 	{
-		IrcUtil::sendNumeric(requester, "403", _parsed.tokens[1], ERR_NOSUCHCHANNEL_403(_parsed.tokens[1]));
+		IrcUtil::sendNumeric(requester, "403", _parsed.tokens[1], ERR_NOSUCHCHANNEL_403());
 		return (badModeInput(requester, _parsed.tokens[1]));
 	}
 	if (channel->checkIfConnected(requester) == false)

@@ -1,9 +1,5 @@
 #include "CommandExecutor.hpp"
 
-void CommandExecutor::_handleInvite(Server &_server, t_parsed &_parsed)
-{
-}
-
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
 { // TODO: this is not called when a user QUITs. Check if this is even needed
 }
