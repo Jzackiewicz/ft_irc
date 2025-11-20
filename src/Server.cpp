@@ -300,3 +300,23 @@ void Server::removeChannel(Channel *channel)
 	}
 }
 
+// TODO my bad attempt at disconnecting
+/* void Server::disconnectClientByFd(int clientFD, const char *reason)
+{
+	Client *client_to_disconnect;
+
+	if (!reason || !*reason)
+		std::cout << "Disconnecting client (fd=" << clientFD << ")\n";
+	else
+		std::cout << "Disconnecting client (fd=" << clientFD << "): " << reason << "\n";
+	client_to_disconnect = getClientByFd(clientFD);
+	this->getClientByFd(clientFD)->cleanup();
+	for (size_t i = 0; i < this->_clients.size(); i++)
+	{
+		if (this->_clients[i] != client_to_disconnect)
+		{
+			this->_clients[i]->cleanup();
+			this->_clients.erase(_clients.begin() + i);
+		}
+	}
+} */

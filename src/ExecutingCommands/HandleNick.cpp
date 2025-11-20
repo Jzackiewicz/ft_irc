@@ -10,7 +10,7 @@ void CommandExecutor::_handleNick(Server &_server, t_parsed &_parsed)
 			<< _parsed.tokens[1] << "\033[91m but the nickname was already taken\033[0m" << std::endl;
 		IrcUtil::sendRaw(currentClient, ":" + _server.getServerName() + " 433 * "
 			+ _parsed.tokens[1] + " :Nickname is already in use\r\n");
-		IrcUtil::sendRaw(currentClient, "ERROR :Closing Link: Nickname already in use on this server\r\n");
+		IrcUtil::sendRaw(currentClient, "ERROR :Closing Link: Nickname already in use on this server\r\n"); // this will stop halloy from responding
 	}
 	else
 	{
