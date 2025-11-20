@@ -13,12 +13,16 @@ void CommandExecutor::_handlePass(Server &_server, t_parsed &_parsed)
 		if (_parsed.tokens.size() != 2)
 		{
 			IrcUtil::sendNumeric(client, "461", "", ERR_NEEDMOREPARAMS_461("PASS"));
+			IrcUtil::sendRaw(client, "ERROR :Closing Link: The password was either not entered, or entered incorrectly\r\n");
+			std::cout << "\033[91mClient at fd number <\033[97m" << client->getSocketFd() <<  "\033[91m> didn't enter a passowrd, or entered it incorrectly\033[0m" << std::endl;
 			return;
 		}
 		if (pwd != _parsed.tokens[1])
 		{
 			std::cerr << _parsed.tokens[1] << std::endl;
 			IrcUtil::sendNumeric(client, "464", "", ERR_PASSWDMISMATCH_464());
+			IrcUtil::sendRaw(client, "ERROR :Closing Link: Incorrect server password\r\n");
+			std::cout << "\033[91mClient at fd number <\033[97m" << client->getSocketFd() <<  "\033[91m> used a bad password\033[0m" << std::endl;
 			return;
 		}
 		client->authenticate();

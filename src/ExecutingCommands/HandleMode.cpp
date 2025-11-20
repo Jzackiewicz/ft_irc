@@ -9,6 +9,16 @@ void _handleMode_o(t_parsed &_parsed, Client *requester, Channel *channel)
 {
 	Client *target = channel->getClientByName(_parsed.tokens[3]);
 
+	if (!target)
+	{ // TODO test this situation and check whether ERR_NOSUCHNICK is formatted correctly
+		IrcUtil::sendNumeric(requester, "401", _parsed.tokens[3], ERR_NOSUCHNICK_401());
+		return (badModeInput(requester, _parsed.tokens[1]));
+	}
+	if (channel->checkIfConnected(target) == false)
+	{ // TODO test this situation
+		IrcUtil::sendNumeric(target, "442", channel->getChannelName(), ERR_NOTONCHANNEL_442());
+		return (badModeInput(requester, _parsed.tokens[1]));
+	}
 	if (_parsed.tokens[2][0] == '+')
 		return channel->makeOperator(target, requester);
 	if (_parsed.tokens[2][0] == '-')
@@ -128,7 +138,7 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 	}
 	if (channel->checkIfOperator(requester) == false)
 	{
-		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
+		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482());
 		std::cout << "\033[97m" << requester->getNickname()	<< "\033[91m tried to use mode for \033[97m"
 			<< channel->getChannelName() << "\033[0m" << "\033[91m but didn't have permissions to do so\033[0m" << std::endl;
 		return ;

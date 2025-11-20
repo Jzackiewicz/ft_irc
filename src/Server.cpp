@@ -220,7 +220,7 @@ void Server::start(void)
 		for (size_t i = 0; i < this->_clients.size();)
 		{
 			if (!handleClient(i, read_fds))
-				++i; // client not deleted << WHAT IS THIS?? << It was when we had a ton of segfaults and I was going mad, It is unimportant //TODO:
+				++i;
 		}
 	}
 	close(lfd);
@@ -299,3 +299,4 @@ void Server::removeChannel(Channel *channel)
 		}
 	}
 }
+

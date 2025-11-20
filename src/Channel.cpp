@@ -154,6 +154,13 @@ bool Channel::checkIfOperator(Client *client)
 	return (false);
 }
 
+bool Channel::checkIfEmpty(void)
+{
+	if (_clients.size() == 0)
+		return (true);
+	return (false);
+}
+
 void Channel::kick(Client *_target, Client *_requester)
 {
 	if (checkIfOperator(_requester) == false)
@@ -175,11 +182,6 @@ void Channel::kick(Client *_target, Client *_requester)
 void Channel::setTopic(std::string new_topic)
 {
 	this->_topic = new_topic;
-}
-
-void Channel::invite(Client *_target, Client *_requester)
-{
-	// TODO:
 }
 
 void Channel::enableInviteOnly()
