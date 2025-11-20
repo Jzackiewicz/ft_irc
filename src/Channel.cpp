@@ -184,11 +184,6 @@ void Channel::setTopic(std::string new_topic)
 	this->_topic = new_topic;
 }
 
-void Channel::invite(Client *_target, Client *_requester)
-{
-	// TODO:
-}
-
 void Channel::enableInviteOnly()
 {
 	this->_invite_only = true;
