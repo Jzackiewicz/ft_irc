@@ -36,6 +36,7 @@ class Channel
 	bool checkIfConnected(Client *client);
 	bool checkIfInvited(Client *client);
 	bool checkIfOperator(Client *client);
+	bool checkIfEmpty(void);
 	void kick(Client *_target, Client *_requester);
 	void setTopic(std::string new_topic);
 	void invite(Client *_target, Client *_requester);
