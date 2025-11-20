@@ -1,6 +1,5 @@
 #include "CommandExecutor.hpp"
 
-// TODO: Have this handle conflicting / repeated nicknames and disallowed nickname characters.
 void CommandExecutor::_handleNick(Server &_server, t_parsed &_parsed)
 {
 	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
