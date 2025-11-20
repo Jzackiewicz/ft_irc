@@ -34,7 +34,7 @@ static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
 		return;
 	if (isLocked && !channel->checkIfOperator(client))
 	{
-		IrcUtil::sendNumeric(client, "482", "", ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
+		IrcUtil::sendNumeric(client, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482());
 		return;
 	}
 	channel->setTopic(new_topic);
@@ -51,17 +51,17 @@ void CommandExecutor::_handleTopic(Server &_server, t_parsed &_parsed)
 {
 	Client *client = _server.getClientByFd(_parsed.client_fd);
 
-	if (1 == _parsed.tokens.size())
+	if (1 == _parsed.tokens.size()) //this will never happen since halloy doesn't allow it
 		return (IrcUtil::sendNumeric(client, "461", "", ERR_NEEDMOREPARAMS_461("TOPIC")));
 
 	std::string channel_name = _parsed.tokens[1];
 	Channel *channel = _server.getChannelByName(channel_name);
 
-	if (NULL == channel)
-		return (IrcUtil::sendNumeric(client, "403", "", ERR_NOSUCHCHANNEL_403()));
+	if (NULL == channel) // TODO test
+		return (IrcUtil::sendNumeric(client, "403", _parsed.tokens[1], ERR_NOSUCHCHANNEL_403()));
 
-	if (false == channel->checkIfConnected(client))
-		return (IrcUtil::sendNumeric(client, "442", "", ERR_NOTONCHANNEL_442(channel_name)));
+	if (false == channel->checkIfConnected(client)) // TODO why shouldn't a client check the topic if they aren't connected
+		return (IrcUtil::sendNumeric(client, "442", channel->getChannelName(), ERR_NOTONCHANNEL_442()));
 
 	if (2 == _parsed.tokens.size())
 		sendTopicRPL(channel, channel_name, client);

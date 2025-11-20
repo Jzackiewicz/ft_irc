@@ -138,7 +138,7 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 	}
 	if (channel->checkIfOperator(requester) == false)
 	{
-		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482(channel->getChannelName()));
+		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482());
 		std::cout << "\033[97m" << requester->getNickname()	<< "\033[91m tried to use mode for \033[97m"
 			<< channel->getChannelName() << "\033[0m" << "\033[91m but didn't have permissions to do so\033[0m" << std::endl;
 		return ;

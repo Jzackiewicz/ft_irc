@@ -324,7 +324,7 @@
 #define ERR_USERNOTINCHANNEL_441()                                \
   ("No such user found")
 
-#define ERR_NOTONCHANNEL_442(channel)                                          \
+#define ERR_NOTONCHANNEL_442()                                          \
   ("You're not on that channel")
 
 #define ERR_USERONCHANNEL_443(nick, channel)                                   \
@@ -361,8 +361,8 @@
 #define ERR_NOPRIVILEGES_481()                                                 \
   ("Permission Denied- You do not have the required privileges")
 
-#define ERR_CHANOPRIVSNEEDED_482(channel)                                      \
-  (std::string(channel) + " You're not channel operator")
+#define ERR_CHANOPRIVSNEEDED_482()                                      \
+  ("You're not channel operator")
 
 #define ERR_CANTKILLSERVER_483() ("You can't kill a server!")
 
