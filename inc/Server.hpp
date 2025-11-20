@@ -38,6 +38,7 @@ class Server
 	std::string getPassword() const;
 	void addChannel(Channel *channel);
 	void removeChannel(Channel *channel);
+	std::string findUnregisteredNick(void);
 
 	void start(void);
 	void stop(void);
