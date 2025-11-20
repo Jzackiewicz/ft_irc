@@ -20,6 +20,6 @@ void CommandExecutor::_handleInvite(Server &_server, t_parsed &_parsed)
 		return (IrcUtil::sendNumeric(_requester, "482", _parsed.tokens[1], ERR_CHANOPRIVSNEEDED_482()));
 	Client		*_target = _server.getClientByNickname(_parsed.tokens[2]);
 	if (!_target)
-		return (IrcUtil::sendNumeric(_requester, "401", _parsed.tokens[1], ERR_NOSUCHNICK_401(_parsed.tokens[2])));
+		return (IrcUtil::sendNumeric(_requester, "401", _parsed.tokens[1], ERR_NOSUCHNICK_401()));  // TODO test this formatting
 	channel->inviteToChannel(_target, _requester);
 }

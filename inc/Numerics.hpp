@@ -267,9 +267,9 @@
 // 400-499 (errors)
 #define ERR_UNKNOWNERROR_400() ("Unknown error")
 
-#define ERR_NOSUCHNICK_401(nick) (std::string(nick) + " No such nick/channel")
+#define ERR_NOSUCHNICK_401() ("No such nick/channel")
 
-#define ERR_NOSUCHSERVER_402(server) (std::string(server) + " No such server")
+#define ERR_NOSUCHSERVER_402(server) (std::string(server) + "No such server")
 
 #define ERR_NOSUCHCHANNEL_403()                                         \
   ("No such channel")

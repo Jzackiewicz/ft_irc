@@ -9,6 +9,16 @@ void _handleMode_o(t_parsed &_parsed, Client *requester, Channel *channel)
 {
 	Client *target = channel->getClientByName(_parsed.tokens[3]);
 
+	if (!target)
+	{ // TODO test this situation and check whether ERR_NOSUCHNICK is formatted correctly
+		IrcUtil::sendNumeric(requester, "401", _parsed.tokens[3], ERR_NOSUCHNICK_401());
+		return (badModeInput(requester, _parsed.tokens[1]));
+	}
+	if (channel->checkIfConnected(target) == false)
+	{ // TODO test this situation
+		IrcUtil::sendNumeric(target, "442", channel->getChannelName(), ERR_NOTONCHANNEL_442());
+		return (badModeInput(requester, _parsed.tokens[1]));
+	}
 	if (_parsed.tokens[2][0] == '+')
 		return channel->makeOperator(target, requester);
 	if (_parsed.tokens[2][0] == '-')

@@ -87,7 +87,7 @@ void sendToUser(Server &_server, Client *sender, const std::string &target, cons
 	Client *recipient = _server.getClientByNickname(target);
 	if (!recipient)
 	{
-		IrcUtil::sendNumeric(sender, "401", target, ERR_NOSUCHNICK_401(target));
+		IrcUtil::sendNumeric(sender, "401", target, ERR_NOSUCHNICK_401()); // TODO test this formatting
 		return;
 	}
 	IrcUtil::sendRaw(recipient, prefix + " PRIVMSG " + recipient->getNickname() + " :" + text + "\r\n");
