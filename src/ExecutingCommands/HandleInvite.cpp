@@ -1,10 +1,5 @@
 #include "CommandExecutor.hpp"
 
-void badInvite(Client *client)
-{
-	
-}
-
 void CommandExecutor::_handleInvite(Server &_server, t_parsed &_parsed)
 {
 	Client 		*_requester = _server.getClientByFd(_parsed.client_fd);

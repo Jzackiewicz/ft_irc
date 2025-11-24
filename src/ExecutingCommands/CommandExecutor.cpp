@@ -1,7 +1,10 @@
 #include "CommandExecutor.hpp"
 
 void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
-{ // TODO: this is not called when a user QUITs. Check if this is even needed
+{ 
+	(void)_server;
+	(void)_parsed;	
+	// TODO: this is not called when a user QUITs. Check if this is even needed
 }
 
 // NOTE: That case should NEVER be called

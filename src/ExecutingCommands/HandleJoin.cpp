@@ -30,7 +30,7 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 			          << "\033[92m joined an existing channel named \033[97m" << channel->getChannelName() << "\033[0m"
 			          << std::endl;
 			if (channel->checkIfOperator(client) == true)
-				channel->broadcastToAll(client, ":" + _server.getServerName() + " MODE "
+				channel->broadcastToAll(":" + _server.getServerName() + " MODE "
 							+ channel->getChannelName() + " +o " + client->getNickname() + "\r\n");
 		}
 		catch (std::exception &e)

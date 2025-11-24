@@ -56,7 +56,7 @@ class Channel
 	std::string getModes(void) const;
 	
 
-	void broadcastToAll(Client *_sender, std::string message);
+	void broadcastToAll(std::string message);
 	void broadcastToOthers(Client *_sender, std::string message);
 
 	class BadChannelMask : public std::exception

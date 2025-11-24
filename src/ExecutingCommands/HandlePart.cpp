@@ -20,7 +20,7 @@ void CommandExecutor::_handlePart(Server &_server, t_parsed &_parsed)
 		if (i != _parsed.tokens.size() - 1)
 			parting_message += " ";
 	}
-	channel_to_leave->broadcastToAll(parting_client, ":" + parting_client->getHostname() + " PART " +
+	channel_to_leave->broadcastToAll(":" + parting_client->getHostname() + " PART " +
 	    channel_to_leave->getChannelName() + " " + parting_message + "\r\n");
 	channel_to_leave->leaveChannel(parting_client);
 	std::cout << "\033[97m" << parting_client->getNickname()

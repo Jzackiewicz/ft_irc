@@ -38,7 +38,7 @@ static void changeTopic(s_parsed _parsed, Channel *channel, Client *client)
 		return;
 	}
 	channel->setTopic(new_topic);
-	channel->broadcastToAll(client, ":" + client->getHostname() + " TOPIC " + channel->getChannelName() + " :" +
+	channel->broadcastToAll(":" + client->getHostname() + " TOPIC " + channel->getChannelName() + " :" +
 	                                    new_topic + "\r\n");
 	std::cout << "\033[97m" << client->getNickname()
 		<< "\033[92m has successfully changed the topic for \033[97m"

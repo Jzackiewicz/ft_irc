@@ -100,7 +100,7 @@ void Channel::joinChannel(Client *client, std::string password)
 		this->_clients.push_back(client);
 	else
 		throw(AlreadyConnected());
-	this->broadcastToAll(client, ":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
+	this->broadcastToAll(":" + client->getHostname() + " JOIN :" + this->_name + "\r\n");
 	if (this->_topic == "No topic is set")
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
 	else
@@ -217,7 +217,7 @@ void Channel::makeOperator(Client *_target, Client *_requester)
 		else
 			std::cout << "\033[97m" << _requester->getNickname() << "\033[92m gave \033[97m" << _target->getNickname()
 		          << "\033[92m operator rights for the channel \033[97m" << this->_name << "\033[0m" << std::endl;
-		broadcastToAll(_requester, ":" + _requester->getHostname() + " MODE " + this->_name + " +o " + _target->getNickname() + "\r\n");
+		broadcastToAll(":" + _requester->getHostname() + " MODE " + this->_name + " +o " + _target->getNickname() + "\r\n");
 		this->_operators.push_back(_target);
 	}
 	else
@@ -233,7 +233,7 @@ void Channel::removeOperator(Client *_target, Client *_requester)
 		for (size_t i = 0; i < this->_operators.size(); i++)
 			if (this->_operators[i]->getUsername() == _target->getUsername())
 				this->_operators.erase(this->_operators.begin() + i);
-		broadcastToAll(_requester, ":" + _requester->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n");
+		broadcastToAll(":" + _requester->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n");
 		std::cout << "\033[97m" << _requester->getNickname() << "\033[92m removed operator rights for \033[97m" + _target->getNickname()
 		          << +"\033[92m in \033[97m" + this->_name + "\033[0m" << std::endl;
 	}
@@ -289,7 +289,7 @@ bool Channel::getInviteOnly(void) const
 	return (_invite_only);
 }
 
-void Channel::broadcastToAll(Client *_sender, std::string raw) //TODO remove unused variables
+void Channel::broadcastToAll(std::string raw)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
 		IrcUtil::sendRaw(_clients[i], raw);
