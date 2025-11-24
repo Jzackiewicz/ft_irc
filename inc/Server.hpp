@@ -24,10 +24,9 @@ class Server
 	void loadClientsFds(int lfd, fd_set &read_fds, int &max_fd);
 	void acceptPendingConnections(int lfd);
 	bool handleClient(int clientIdx, fd_set &read_fds);
-	void	disconnectClient(Client *client_to_disconnect);
 	void parseMessage(int fd, const std::string &message);
-
-  public:
+	
+	public:
 	Server(int argc, char **argv);
 	~Server(void);
 	std::string getServerName();
@@ -38,6 +37,7 @@ class Server
 	std::string getPassword() const;
 	void addChannel(Channel *channel);
 	void removeChannel(Channel *channel);
+	void	disconnectClient(Client *client_to_disconnect);
 
 	void start(void);
 	void stop(void);

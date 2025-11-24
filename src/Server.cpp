@@ -172,17 +172,22 @@ void Server::disconnectClient(Client *client_to_disconnect)
 	if (!client_to_disconnect)
 		return;
 
-	for (std::vector<Client *>::iterator it = this->_clients.begin(); it != this->_clients.end(); ++it)
+	for (std::vector<Channel *>::iterator chan_it = this->_channels.begin(); chan_it != this->_channels.end(); ++chan_it)
 	{
-		if (*it == client_to_disconnect)
-		{
-			int fd = client_to_disconnect->getSocketFd();
-			std::cout << "Disconnecting client (fd=" << fd << ")\n";
-			client_to_disconnect->cleanup();
-			this->_clients.erase(it);
-			return;
-		}
+		Channel *channel = *chan_it;
+		if (channel->checkIfConnected(client_to_disconnect))
+			channel->leaveChannel(client_to_disconnect);
 	}
+
+	std::vector<Client *>::iterator it = std::find(this->_clients.begin(), this->_clients.end(), client_to_disconnect);
+	if (it == this->_clients.end())
+		return;
+
+	int fd = client_to_disconnect->getSocketFd();
+	std::cout << "Disconnecting client (fd=" << fd << ")\n";
+	client_to_disconnect->cleanup();
+	this->_clients.erase(it);
+	delete client_to_disconnect;
 }
 
 void Server::parseMessage(int fd, const std::string &message)
