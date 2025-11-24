@@ -246,6 +246,8 @@ Client *Server::getClientByFd(int fd)
 	return (NULL);
 }
 
+// TODO Make this not case-sensitive
+// NOTE: IRC client names are NOT case-sensitive; that means Bob and bob are the same nick.
 Client *Server::getClientByNickname(const std::string &nickname)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
@@ -303,7 +305,7 @@ void Server::removeChannel(Channel *channel)
 std::string Server::findUnregisteredNick(void)
 {
 	int					unreg_user_count = 1;
-	std::string			nick = "UnregisteredUser";
+	std::string			nick = "NoName";
 	std::ostringstream	oss;
 
 	for (size_t i = 0; i < this->_clients.size(); i++) // I know this is terribly inefficient, but this will only be ran if a new user joins without a nickname, so it wont happen alot
@@ -320,23 +322,8 @@ std::string Server::findUnregisteredNick(void)
 	return (nick + oss.str());
 }
 
-// TODO my bad attempt at disconnecting
-/* void Server::disconnectClientByFd(int clientFD, const char *reason)
+void Server::broadcastToAll(std::string raw)
 {
-	Client *client_to_disconnect;
-
-	if (!reason || !*reason)
-		std::cout << "Disconnecting client (fd=" << clientFD << ")\n";
-	else
-		std::cout << "Disconnecting client (fd=" << clientFD << "): " << reason << "\n";
-	client_to_disconnect = getClientByFd(clientFD);
-	this->getClientByFd(clientFD)->cleanup();
 	for (size_t i = 0; i < this->_clients.size(); i++)
-	{
-		if (this->_clients[i] != client_to_disconnect)
-		{
-			this->_clients[i]->cleanup();
-			this->_clients.erase(_clients.begin() + i);
-		}
-	}
-} */
+		IrcUtil::sendRaw(_clients[i], raw);
+}

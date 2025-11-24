@@ -39,6 +39,7 @@ class Server
 	void addChannel(Channel *channel);
 	void removeChannel(Channel *channel);
 	std::string findUnregisteredNick(void);
+	void broadcastToAll(std::string raw);
 
 	void start(void);
 	void stop(void);
