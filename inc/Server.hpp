@@ -24,7 +24,7 @@ class Server
 	void loadClientsFds(int lfd, fd_set &read_fds, int &max_fd);
 	void acceptPendingConnections(int lfd);
 	bool handleClient(int clientIdx, fd_set &read_fds);
-	bool disconnectClient(int clientIdx, const char *reason);
+	void	disconnectClient(Client *client_to_disconnect);
 	void parseMessage(int fd, const std::string &message);
 
   public:

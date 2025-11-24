@@ -156,29 +156,33 @@ bool Server::handleClient(int clientIdx, fd_set &read_fds)
 			std::string message = cl->popLine();
 			this->parseMessage(fd, message);
 		}
-		return (false);
+		return (true);
 	}
 	catch (const std::runtime_error &e)
 	{
 		std::cerr << "Error handling client (fd=" << fd << "): " << e.what() << "\n";
-		return (disconnectClient(clientIdx, e.what()));
+		disconnectClient(cl);
+		return (false);
 	}
+	return (true);
 }
 
-bool Server::disconnectClient(int clientIdx, const char *reason)
+void Server::disconnectClient(Client *client_to_disconnect)
 {
-	int fd;
+	if (!client_to_disconnect)
+		return;
 
-	if (clientIdx < 0 || static_cast<size_t>(clientIdx) >= this->_clients.size())
-		return (false);
-	fd = this->_clients[clientIdx]->getSocketFd();
-	if (!reason || !*reason)
-		std::cout << "Disconnecting client (fd=" << fd << ")\n";
-	else
-		std::cout << "Disconnecting client (fd=" << fd << "): " << reason << "\n";
-	this->_clients[clientIdx]->cleanup();
-	this->_clients.erase(this->_clients.begin() + clientIdx);
-	return (true);
+	for (std::vector<Client *>::iterator it = this->_clients.begin(); it != this->_clients.end(); ++it)
+	{
+		if (*it == client_to_disconnect)
+		{
+			int fd = client_to_disconnect->getSocketFd();
+			std::cout << "Disconnecting client (fd=" << fd << ")\n";
+			client_to_disconnect->cleanup();
+			this->_clients.erase(it);
+			return;
+		}
+	}
 }
 
 void Server::parseMessage(int fd, const std::string &message)
@@ -299,24 +303,3 @@ void Server::removeChannel(Channel *channel)
 		}
 	}
 }
-
-// TODO my bad attempt at disconnecting
-/* void Server::disconnectClientByFd(int clientFD, const char *reason)
-{
-	Client *client_to_disconnect;
-
-	if (!reason || !*reason)
-		std::cout << "Disconnecting client (fd=" << clientFD << ")\n";
-	else
-		std::cout << "Disconnecting client (fd=" << clientFD << "): " << reason << "\n";
-	client_to_disconnect = getClientByFd(clientFD);
-	this->getClientByFd(clientFD)->cleanup();
-	for (size_t i = 0; i < this->_clients.size(); i++)
-	{
-		if (this->_clients[i] != client_to_disconnect)
-		{
-			this->_clients[i]->cleanup();
-			this->_clients.erase(_clients.begin() + i);
-		}
-	}
-} */
