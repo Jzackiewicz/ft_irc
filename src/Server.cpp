@@ -256,11 +256,27 @@ Client *Server::getClientByFd(int fd)
 	return (NULL);
 }
 
+// NOTE: IRC client names are NOT case-sensitive; that means Bob and bob are the same nick.
 Client *Server::getClientByNickname(const std::string &nickname)
 {
+	std::string nick_to_find = nickname;
+	std::string	nick_to_check;
+
+	std::transform(
+		nick_to_find.begin(),
+		nick_to_find.end(),
+		nick_to_find.begin(),
+		static_cast<int(*)(int)>(std::toupper));
+
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
-		if (this->_clients[i]->getNickname() == nickname)
+		nick_to_check = _clients[i]->getNickname();
+		std::transform(
+			nick_to_check.begin(),
+			nick_to_check.end(),
+			nick_to_check.begin(),
+			static_cast<int(*)(int)>(std::toupper));
+		if (nick_to_check == nick_to_find)
 			return (this->_clients[i]);
 	}
 	return (NULL);
@@ -308,4 +324,30 @@ void Server::removeChannel(Channel *channel)
 			return;
 		}
 	}
+}
+
+std::string Server::findUnregisteredNick(void)
+{
+	int					unreg_user_count = 1;
+	std::string			nick = "NoName";
+	std::ostringstream	oss;
+
+	for (size_t i = 0; i < this->_clients.size(); i++) // I know this is terribly inefficient, but this will only be ran if a new user joins without a nickname, so it wont happen alot
+	{ // Here we look through every possible unregisteredUserj
+		oss.str(""); // flush out oss to be empty again
+		oss.clear(); // remove any errors that might've happened for whatever reason
+		oss << unreg_user_count;
+		for (size_t j = 0; j < this->_clients.size(); j++)
+		{ // Here we look whether UnregisteredUserj exists
+			if (this->_clients[j]->getNickname() == nick + oss.str())
+				unreg_user_count++;
+		}
+	}
+	return (nick + oss.str());
+}
+
+void Server::broadcastToAll(std::string raw)
+{
+	for (size_t i = 0; i < this->_clients.size(); i++)
+		IrcUtil::sendRaw(_clients[i], raw);
 }

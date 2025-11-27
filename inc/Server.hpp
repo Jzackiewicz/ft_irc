@@ -7,6 +7,7 @@
 #include <string>
 #include <sys/socket.h>
 #include <vector>
+#include <algorithm>
 
 class Server
 {
@@ -37,7 +38,9 @@ class Server
 	std::string getPassword() const;
 	void addChannel(Channel *channel);
 	void removeChannel(Channel *channel);
-	bool	disconnectClient(Client *client_to_disconnect);
+	bool disconnectClient(Client *client_to_disconnect);
+	std::string findUnregisteredNick(void);
+	void broadcastToAll(std::string raw);
 
 	void start(void);
 	void stop(void);

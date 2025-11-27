@@ -311,8 +311,8 @@
 
 #define ERR_NONICKNAMEGIVEN_431() ("No nickname given")
 
-#define ERR_ERRONEUSNICKNAME_432(nick)                                         \
-  (std::string(nick) + " Erroneous nickname")
+#define ERR_ERRONEUSNICKNAME_432()                                         \
+  ("Erroneous nickname")
 
 #define ERR_NICKNAMEINUSE_433(nick)                                            \
   (std::string(nick) + " Nickname is already in use")
