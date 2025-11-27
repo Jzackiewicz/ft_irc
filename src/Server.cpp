@@ -156,7 +156,7 @@ bool Server::handleClient(int clientIdx, fd_set &read_fds)
 			std::string message = cl->popLine();
 			this->parseMessage(fd, message);
 		}
-		return (true);
+		return (false);
 	}
 	catch (const std::runtime_error &e)
 	{
@@ -167,10 +167,10 @@ bool Server::handleClient(int clientIdx, fd_set &read_fds)
 	return (true);
 }
 
-void Server::disconnectClient(Client *client_to_disconnect)
+bool Server::disconnectClient(Client *client_to_disconnect)
 {
 	if (!client_to_disconnect)
-		return;
+		return (false);
 
 	for (std::vector<Channel *>::iterator chan_it = this->_channels.begin(); chan_it != this->_channels.end(); ++chan_it)
 	{
@@ -181,13 +181,14 @@ void Server::disconnectClient(Client *client_to_disconnect)
 
 	std::vector<Client *>::iterator it = std::find(this->_clients.begin(), this->_clients.end(), client_to_disconnect);
 	if (it == this->_clients.end())
-		return;
+		return (false);
 
 	int fd = client_to_disconnect->getSocketFd();
 	std::cout << "Disconnecting client (fd=" << fd << ")\n";
 	client_to_disconnect->cleanup();
 	this->_clients.erase(it);
 	delete client_to_disconnect;
+	return (true);
 }
 
 void Server::parseMessage(int fd, const std::string &message)

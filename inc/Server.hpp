@@ -37,7 +37,7 @@ class Server
 	std::string getPassword() const;
 	void addChannel(Channel *channel);
 	void removeChannel(Channel *channel);
-	void	disconnectClient(Client *client_to_disconnect);
+	bool	disconnectClient(Client *client_to_disconnect);
 
 	void start(void);
 	void stop(void);
