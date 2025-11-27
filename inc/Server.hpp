@@ -7,6 +7,7 @@
 #include <string>
 #include <sys/socket.h>
 #include <vector>
+#include <algorithm>
 
 class Server
 {

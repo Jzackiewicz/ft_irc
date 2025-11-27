@@ -246,13 +246,27 @@ Client *Server::getClientByFd(int fd)
 	return (NULL);
 }
 
-// TODO Make this not case-sensitive
 // NOTE: IRC client names are NOT case-sensitive; that means Bob and bob are the same nick.
 Client *Server::getClientByNickname(const std::string &nickname)
 {
+	std::string nick_to_find = nickname;
+	std::string	nick_to_check;
+
+	std::transform(
+		nick_to_find.begin(),
+		nick_to_find.end(),
+		nick_to_find.begin(),
+		static_cast<int(*)(int)>(std::toupper));
+
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
-		if (this->_clients[i]->getNickname() == nickname)
+		nick_to_check = _clients[i]->getNickname();
+		std::transform(
+			nick_to_check.begin(),
+			nick_to_check.end(),
+			nick_to_check.begin(),
+			static_cast<int(*)(int)>(std::toupper));
+		if (nick_to_check == nick_to_find)
 			return (this->_clients[i]);
 	}
 	return (NULL);
