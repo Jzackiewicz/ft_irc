@@ -137,14 +137,14 @@ void CommandExecutor::_handleMode(Server &_server, t_parsed &_parsed)
 		return (badModeInput(requester));
 	}
 	if (channel->checkIfOperator(requester) == false)
-	{
+	{ // TODO this blocks _listModes call
 		IrcUtil::sendNumeric(requester, "482", channel->getChannelName(), ERR_CHANOPRIVSNEEDED_482());
 		std::cout << "\033[97m" << requester->getNickname()	<< "\033[91m tried to use mode for \033[97m"
 			<< channel->getChannelName() << "\033[0m" << "\033[91m but didn't have permissions to do so\033[0m" << std::endl;
 		return ;
 	}
 	if (_parsed.tokens.size() == 2)
-	{
+	{ // TODO have this called
 		_listModes(requester, channel);
 		return ;
 	}

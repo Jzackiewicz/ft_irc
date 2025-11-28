@@ -19,10 +19,8 @@ Channel::~Channel()
 Client *Channel::getClientByName(std::string name)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
-	{
 		if (this->_clients[i]->getNickname() == name)
 			return (this->_clients[i]);
-	}
 	return (NULL);
 }
 
@@ -40,7 +38,7 @@ size_t Channel::getUserCount()
 
 std::string Channel::getChannelNickList()
 {
-	std::string names_list;
+	std::string names_list = "";
 
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
@@ -53,14 +51,37 @@ std::string Channel::getChannelNickList()
 	return (names_list);
 }
 
+std::string Channel::getChannelName(void) const
+{
+	return (this->_name);
+}
+
+std::string Channel::getTopic() const
+{
+	return (this->_topic);
+}
+
+bool Channel::getLockedTopic(void) const
+{
+	return (_locked_topic);
+}
+
+std::string Channel::getModes(void) const // TODO _modes is empty when I use it to check for invite only
+{ // I will be making a getinvitemode function while this doesn't work since I CBA to get this whole system working
+	return (_modes);
+}
+
+bool Channel::getInviteOnly(void) const
+{
+	return (_invite_only);
+}
+
 void Channel::inviteToChannel(Client *_target, Client *_requester)
 { // TODO not the best order to do things, I should send the messages after both for loops really.
 	for (size_t i = 0; i < this->_clients.size(); i++)
-	{
 		if (this->_clients[i] == _target)
 			return (IrcUtil::sendNumeric(_requester, "443", _name,
 				ERR_USERONCHANNEL_443(_target->getNickname(), _name)));
-	}
 	IrcUtil::sendNumeric(_target, "341", _name, "You have been invited by "
 						+ _requester->getNickname());
 	IrcUtil::sendNumeric(_requester, "341", _name, "Invite Sent to "
@@ -71,30 +92,22 @@ void Channel::inviteToChannel(Client *_target, Client *_requester)
 		<< "\033[92m to the channel \033[97m"
 		<< _name << "\033[0m" << std::endl;
 	for (size_t i = 0; i < this->_invited_clients.size(); i++)
-	{
 		if (this->_invited_clients[i] == _target)
 			return;
-	}
 	_invited_clients.push_back(_target);
 }
 
 void Channel::joinChannel(Client *client, std::string password)
 {
-	std::string output;
-	std::string names_list;
-
 	if (this->getUserCount() == this->_user_limit && _user_limit != 0)
 	{
 		IrcUtil::sendNumeric(client, "471", this->_name, ERR_CHANNELISFULL_471());
 		throw(Channel::ChannelFull());
 	}
-	if (password != this->_password)
+	if (password != this->_password && this->_password != "")
 	{
-		if (this->_password != "")
-		{
 			IrcUtil::sendNumeric(client, "475", this->_name, ERR_BADCHANNELKEY_475());
 			throw(BadChannelPassword());
-		}
 	}
 	if (checkIfConnected(client) == false)
 		this->_clients.push_back(client);
@@ -105,10 +118,7 @@ void Channel::joinChannel(Client *client, std::string password)
 		IrcUtil::sendNumeric(client, "331", this->_name, "No topic is set");
 	else
 		IrcUtil::sendNumeric(client, "332", this->_name, this->_topic);
-	names_list = this->getChannelNickList();
-	output = ":" + client->getServerName() + " 353 " + client->getNickname() + " = " + this->_name + " :" + names_list +
-	         "\r\n";
-	IrcUtil::sendRaw(client, output);
+	IrcUtil::sendRaw(client, ":" + client->getServerName() + " 353 " + client->getNickname() + " = " + this->_name + " :" + this->getChannelNickList() + "\r\n");
 	IrcUtil::sendNumeric(client, "366", this->_name, "End of /NAMES list.");
 }
 
@@ -119,59 +129,19 @@ void Channel::leaveChannel(Client *client)
 		if (this->_clients[i]->getUsername() == client->getUsername())
 		{
 			this->_clients.erase(this->_clients.begin() + i);
-			return;
+			return ;
 		}
 	}
 }
 
-bool Channel::checkIfConnected(Client *client)
-{
-	for (size_t i = 0; i < this->_clients.size(); i++)
-	{
-		if (this->_clients[i] == client)
-			return (true);
-	}
-	return (false);
-}
-
-bool Channel::checkIfInvited(Client *client)
-{
-	for (size_t i = 0; i < this->_invited_clients.size(); i++)
-	{
-		if (this->_invited_clients[i] == client)
-			return (true);
-	}
-	return (false);
-}
-
-bool Channel::checkIfOperator(Client *client)
-{
-	for (size_t i = 0; i < this->_operators.size(); i++)
-	{
-		if (this->_operators[i] == client)
-			return (true);
-	}
-	return (false);
-}
-
-bool Channel::checkIfEmpty(void)
-{
-	if (_clients.size() == 0)
-		return (true);
-	return (false);
-}
-
-void Channel::kick(Client *_target, Client *_requester)
+void Channel::trykick(Client *_target, Client *_requester)
 {
 	if (checkIfOperator(_requester) == false)
-	{ // TODO when sending errors, they end up in the main chat instead of channel chat. Check if that is OK.
+	{
 		IrcUtil::sendNumeric(_requester, "482", this->_name, "You're not channel operator");
 		throw(NoPermissions());
 	}
-	if (checkIfConnected(_target) == false ||
-	    checkIfConnected(_requester) ==
-	        false) // TODO check everywhere for whether the requester is connected. I'm sure we have a lot of gaps where
-	               // users can do stuff in channels they aren't connected to
+	if (checkIfConnected(_target) == false || checkIfConnected(_requester) == false)
 	{
 		IrcUtil::sendNumeric(_requester, "441", this->_name, ERR_USERNOTINCHANNEL_441());
 		throw(NotConnected());
@@ -264,29 +234,35 @@ void Channel::changeModes(char new_mode)
 	}
 }
 
-std::string Channel::getChannelName(void) const
+bool Channel::checkIfConnected(Client *client)
 {
-	return (this->_name);
+	for (size_t i = 0; i < this->_clients.size(); i++)
+		if (this->_clients[i] == client)
+			return (true);
+	return (false);
 }
 
-std::string Channel::getTopic() const
+bool Channel::checkIfInvited(Client *client)
 {
-	return (this->_topic);
+	for (size_t i = 0; i < this->_invited_clients.size(); i++)
+		if (this->_invited_clients[i] == client)
+			return (true);
+	return (false);
 }
 
-bool Channel::getLockedTopic(void) const
+bool Channel::checkIfOperator(Client *client)
 {
-	return (_locked_topic);
+	for (size_t i = 0; i < this->_operators.size(); i++)
+		if (this->_operators[i] == client)
+			return (true);
+	return (false);
 }
 
-std::string Channel::getModes(void) const // TODO _modes is empty when I use it to check for invite only
-{ // I will be making a getinvitemode function while this doesn't work since I CBA to get this whole system working
-	return (_modes);
-}
-
-bool Channel::getInviteOnly(void) const
+bool Channel::checkIfEmpty(void)
 {
-	return (_invite_only);
+	if (_clients.size() == 0)
+		return (true);
+	return (false);
 }
 
 void Channel::broadcastToAll(std::string raw)
@@ -298,10 +274,8 @@ void Channel::broadcastToAll(std::string raw)
 void Channel::broadcastToOthers(Client *_sender, std::string raw)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
-	{
 		if (this->_clients[i] != _sender)
 			IrcUtil::sendRaw(_clients[i], raw);
-	}
 }
 
 const char *Channel::BadChannelMask::what() const throw()
