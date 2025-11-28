@@ -1,7 +1,7 @@
 #include "../inc/Channel.hpp"
 
 Channel::Channel(std::string name, std::string topic, Client *founder, std::string password)
-    : _name(name), _topic(topic), _user_limit(0), _invite_only(false), _locked_topic(false), _password(password), _modes("")
+    : _name(name), _topic(topic), _user_limit(0), _invite_only(false), _locked_topic(false), _password(password)
 {
 	if (name[0] != '&' && name[0] != '#')
 	{
@@ -61,14 +61,70 @@ std::string Channel::getTopic() const
 	return (this->_topic);
 }
 
+std::string	Channel::getPassword(void) const
+{
+	return (this->_password);
+}
+
 bool Channel::getLockedTopic(void) const
 {
 	return (_locked_topic);
 }
 
-std::string Channel::getModes(void) const // TODO _modes is empty when I use it to check for invite only
-{ // I will be making a getinvitemode function while this doesn't work since I CBA to get this whole system working
-	return (_modes);
+std::string Channel::getModes(void) const
+{
+	std::string positive_modes = "+";
+	bool		pos_modes = false;
+	std::string	negative_modes = "-";
+	bool		neg_modes = false;
+	std::string	modes = "";
+
+	if (_invite_only == true)
+	{
+		pos_modes = true;
+		positive_modes += "i";
+	}
+	else
+	{
+		neg_modes = true;
+		negative_modes += "i";
+	}
+	if (_user_limit)
+	{
+		pos_modes = true;
+		positive_modes += "l";
+	}
+	else
+	{
+		neg_modes = true;
+		negative_modes += "l";
+	}
+	if (_locked_topic == true)
+	{
+		pos_modes = true;
+		positive_modes += "t";
+	}
+	else
+	{
+		neg_modes = true;
+		negative_modes += "t";
+	}
+	if (_password.empty())
+	{
+		neg_modes = true;
+		negative_modes += "k";
+	}
+	else
+	{
+		pos_modes = true;
+		positive_modes += "k";
+	}
+	if (pos_modes == true)
+		modes += positive_modes;
+	if (neg_modes == true)
+		modes += negative_modes;
+	std::cout << "MODES!! " << modes << std::endl;
+	return (modes);
 }
 
 bool Channel::getInviteOnly(void) const
@@ -164,6 +220,20 @@ void Channel::disableInviteOnly()
 	this->_invite_only = false;
 }
 
+void Channel::changeInviteMode(char order, Client *requester, std::string client_cmd)
+{
+	if (order == '+' && _invite_only == false)
+		this->enableInviteOnly();
+	else if (order == '-' && _invite_only == true)
+		this->disableInviteOnly();
+	else
+		return ;
+	this->broadcastToAll(":" + requester->getHostname() + " " + client_cmd + "\r\n");
+	std::cout << "\033[97m" << requester->getNickname() 
+		<< "\033[92m set a new channel mode\033[0m" << std::endl;
+	this->broadcastModes(requester, true);
+}
+
 void Channel::lockTopic()
 {
 	this->_locked_topic = true;
@@ -172,6 +242,20 @@ void Channel::lockTopic()
 void Channel::unlockTopic()
 {
 	this->_locked_topic = false;
+}
+
+void Channel::changeTopicMode(char order, Client *requester, std::string client_cmd)
+{
+	if (order == '+' && _locked_topic == false)
+		this->lockTopic();
+	else if (order == '-' && _locked_topic == true)
+		this->unlockTopic();
+	else
+		return ;
+	this->broadcastToAll(":" + requester->getHostname() + " " + client_cmd + "\r\n");
+	std::cout << "\033[97m" << requester->getNickname() 
+		<< "\033[92m set a new channel mode\033[0m" << std::endl;
+	this->broadcastModes(requester, true);
 }
 
 void Channel::makeOperator(Client *_target, Client *_requester)
@@ -223,17 +307,6 @@ void Channel::setPassword(std::string new_password)
 	this->_password = new_password;
 }
 
-void Channel::changeModes(char new_mode)
-{
-	if (this->_modes.find(new_mode) == std::string::npos)
-		this->_modes += new_mode;
-	else
-	{
-		size_t pos = this->_modes.find(new_mode);;
-		this->_modes.erase(pos, 1);
-	}
-}
-
 bool Channel::checkIfConnected(Client *client)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
@@ -276,6 +349,22 @@ void Channel::broadcastToOthers(Client *_sender, std::string raw)
 	for (size_t i = 0; i < this->_clients.size(); i++)
 		if (this->_clients[i] != _sender)
 			IrcUtil::sendRaw(_clients[i], raw);
+}
+
+void Channel::broadcastModes(Client *requester, bool broadcast_to_all)
+{
+	std::string channelModes = this->getModes();
+
+	if (channelModes.empty())
+		return;
+	if (broadcast_to_all == false)
+		IrcUtil::sendRaw(requester, ":" + requester->getServerName() + " 324 "
+			+ requester->getNickname() + " " + this->getChannelName() + " "
+				+ channelModes + "\r\n");
+	else
+		this->broadcastToAll(":" + requester->getServerName() + " 324 "
+			+ requester->getNickname() + " " + this->getChannelName() + " "
+				+ channelModes + "\r\n");
 }
 
 const char *Channel::BadChannelMask::what() const throw()

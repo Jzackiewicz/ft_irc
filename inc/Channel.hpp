@@ -20,7 +20,6 @@ class Channel
 	bool _invite_only;
 	bool _locked_topic;
 	std::string _password; // blank = no password
-	std::string _modes; // TODO remove and have a function just compile all modes
 
   public:
 	Channel(std::string name, std::string topic, Client *founder, std::string password);
@@ -33,6 +32,7 @@ class Channel
 	std::string	getChannelNickList();
 	std::string	getChannelName(void) const;
 	std::string	getTopic(void) const;
+	std::string	getPassword(void) const;
 	bool		getLockedTopic(void) const;
 	bool		getInviteOnly(void) const;
 	std::string	getModes(void) const;
@@ -45,14 +45,15 @@ class Channel
 	void		setTopic(std::string new_topic);
 	void		enableInviteOnly();
 	void		disableInviteOnly();
+	void		changeInviteMode(char order, Client *requester, std::string client_cmd);
 	void		lockTopic();
 	void		unlockTopic();
+	void		changeTopicMode(char order, Client *requester, std::string client_cmd);
 	void		makeOperator(Client *_target, Client *_requester);
 	void		removeOperator(Client *_target, Client *_requester);
 	void		setUserLimit(size_t new_user_limit);
 	void		setPassword(std::string new_password);
-	void		changeModes(char new_mode);
-
+	
 	//	CHECKERS
 	bool		checkIfConnected(Client *client);
 	bool		checkIfInvited(Client *client);
@@ -62,6 +63,7 @@ class Channel
 	//	SENDING UTILS
 	void		broadcastToAll(std::string message);
 	void		broadcastToOthers(Client *_sender, std::string message);
+	void		broadcastModes(Client *requester, bool broadcast_to_all);
 
 	//	EXCEPTIONS
 	class BadChannelMask : public std::exception
