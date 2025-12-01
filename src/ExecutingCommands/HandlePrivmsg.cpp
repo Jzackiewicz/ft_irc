@@ -105,7 +105,7 @@ void CommandExecutor::_handlePrivmsg(Server &_server, t_parsed &_parsed)
 
 	const std::string prefix = ":" + sender->getNickname()
 						+ "!" + sender->getUsername()
-						+ "@" + sender->getHostname();
+						+ "@" + sender->getHostname(); //TODO CHECK
  
 	for (std::set<std::string>::const_iterator it = targets.begin(); it != targets.end(); ++it)
 	{

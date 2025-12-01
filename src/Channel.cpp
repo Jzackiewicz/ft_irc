@@ -182,7 +182,7 @@ void Channel::leaveChannel(Client *client)
 {
 	for (size_t i = 0; i < this->_clients.size(); i++)
 	{
-		if (this->_clients[i]->getUsername() == client->getUsername())
+		if (this->_clients[i]->getNickname() == client->getNickname())
 		{
 			this->_clients.erase(this->_clients.begin() + i);
 			return ;
@@ -285,7 +285,7 @@ void Channel::removeOperator(Client *_target, Client *_requester)
 	if (this->checkIfOperator(_target) == true)
 	{
 		for (size_t i = 0; i < this->_operators.size(); i++)
-			if (this->_operators[i]->getUsername() == _target->getUsername())
+			if (this->_operators[i]->getNickname() == _target->getNickname())
 				this->_operators.erase(this->_operators.begin() + i);
 		broadcastToAll(":" + _requester->getHostname() + " MODE " + this->_name + " -o " + _target->getNickname() + "\r\n");
 		std::cout << "\033[97m" << _requester->getNickname() << "\033[92m removed operator rights for \033[97m" + _target->getNickname()

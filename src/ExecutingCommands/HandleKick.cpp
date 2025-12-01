@@ -33,7 +33,7 @@ void CommandExecutor::_handleKick(Server &_server, t_parsed &_parsed)
 	{
 		channel->trykick(client_to_be_kicked, requester);
 		channel->broadcastToAll(":" + requester->getHostname() + " KICK "
-			+ channel->getChannelName() + " :" + client_to_be_kicked->getNickname() + "\r\n");
+			+ channel->getChannelName() + " " + client_to_be_kicked->getNickname() + " :" + kick_message + "\r\n");
 		IrcUtil::sendRaw(client_to_be_kicked, ":" + requester->getHostname() + " KICK "
 			+ channel->getChannelName() + " " + client_to_be_kicked->getNickname() + " :"
 			+ kick_message + "\r\n");

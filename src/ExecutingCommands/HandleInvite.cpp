@@ -4,7 +4,7 @@ void CommandExecutor::_handleInvite(Server &_server, t_parsed &_parsed)
 {
 	Client 		*_requester = _server.getClientByFd(_parsed.client_fd);
 
-	std::cout << "\033[93mUser " << "\033[97m" << _requester->getUsername()
+	std::cout << "\033[93mNick " << "\033[97m" << _requester->getNickname()
 		<< "\033[93m used INVITE\033[0m" << std::endl;
 	if (_parsed.tokens.size() != 3)
 		return (IrcUtil::sendNumeric(_requester, "461", _requester->getNickname(), ERR_NEEDMOREPARAMS_461("INVITE")));

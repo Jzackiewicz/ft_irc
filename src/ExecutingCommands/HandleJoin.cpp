@@ -6,7 +6,7 @@ void CommandExecutor::_handleJoin(Server &_server, t_parsed &_parsed)
 	Channel		*channel = _server.getChannelByName(_parsed.tokens[1]);
 	std::string	channel_password = "";
 
-	std::cout << "\033[93mUser " << "\033[97m" << client->getUsername()
+	std::cout << "\033[93mNick " << "\033[97m" << client->getNickname()
 		<< "\033[93m used JOIN\033[0m" << std::endl;
 	if (_parsed.tokens.size() < 2)
 	{

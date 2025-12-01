@@ -27,7 +27,10 @@ bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 	         (currentClient->getNickname() == "" || currentClient->getUsername() == "") &&
 	         (_parsed.command != s_parsed::NICK && _parsed.command != s_parsed::USER))
 	{
+		std::cout << "\033[91mClient at fd number <\033[97m" << _parsed.client_fd <<  "\033[91m> didn't enter a nickname or username\033[0m" << std::endl;
 		IrcUtil::sendNumeric(currentClient, "431", "", ERR_NONICKNAMEGIVEN_431());
+		IrcUtil::sendRaw(currentClient, "ERROR :Closing Link: Nickname or Username not set\r\n");
+		_server.disconnectClient(currentClient);
 		return (true);
 	}
 
