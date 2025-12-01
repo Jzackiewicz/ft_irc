@@ -87,15 +87,7 @@ void _handleMode_k(t_parsed &_parsed, Client *requester, Channel *channel)
 
 void _handleMode_i(t_parsed &_parsed, Client *requester, Channel *channel)
 {
-	if (_parsed.tokens[2][0] == '+')
-		channel->enableInviteOnly();
-	else
-		channel->disableInviteOnly();
-	channel->broadcastToAll(":" + requester->getHostname() + " " + _parsed.rawInput + "\r\n");
-	std::cout << "\033[97m" << requester->getNickname() 
-	<< "\033[92m set a new channel mode: \033[97m"
-	<< _parsed.tokens[2] <<"\033[0m" << std::endl;
-	channel->broadcastModes(requester, true);
+	channel->changeInviteMode(_parsed.tokens[2][0], requester, _parsed.rawInput);
 }
 
 void _handleMode_t(t_parsed &_parsed, Client *requester, Channel *channel)
