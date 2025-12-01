@@ -159,6 +159,8 @@ bool Server::handleClient(int clientIdx, fd_set &read_fds)
 		{
 			std::string message = cl->popLine();
 			this->parseMessage(fd, message);
+			if (std::find(this->_clients.begin(), this->_clients.end(), cl) == this->_clients.end())
+				return (true); // Client removed during command execution
 		}
 		return (false);
 	}
@@ -166,9 +168,8 @@ bool Server::handleClient(int clientIdx, fd_set &read_fds)
 	{
 		std::cerr << "Error handling client (fd=" << fd << "): " << e.what() << "\n";
 		disconnectClient(cl);
-		return (false);
+		return (true);
 	}
-	return (true);
 }
 
 bool Server::disconnectClient(Client *client_to_disconnect)
