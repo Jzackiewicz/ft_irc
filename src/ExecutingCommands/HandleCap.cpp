@@ -1,10 +1,7 @@
 #include "CommandExecutor.hpp"
 
-// TODO: Do not allow users to have special characters like @ in thier
-//	names, it makes it look like their channel operators
-
 void CommandExecutor::_handleCap(Server &_server, t_parsed &_parsed)
-{ // TODO: check if cheese.server is ok to have as the server name
+{
 	std::string message;
 	std::string output;
 	Client		*client;

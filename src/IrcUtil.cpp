@@ -3,12 +3,13 @@
 void IrcUtil::sendNumeric(Client *_client, std::string numeric_reply_num, std::string target, std::string message)
 {
 	std::string output;
+	std::string nick;
 
 	if (numeric_reply_num == "464")
-	{
-		// TODO make this
-	}
-	output = ":" + _client->getServerName() + " " + numeric_reply_num + " " + _client->getNickname() + " " + target +
+		nick = "*";
+	else
+		nick = _client->getNickname();
+	output = ":" + _client->getServerName() + " " + numeric_reply_num + " " + nick + " " + target +
 	    " :" + message + "\r\n";
 	std::cout << "\033[95mSending to fd " << "<\033[97m" << _client->getSocketFd() << "\033[95m>:\033[93m" << output
 	     << "... \033[0m";

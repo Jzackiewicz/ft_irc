@@ -1,11 +1,7 @@
 #include "CommandExecutor.hpp"
 
-void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
-{ 
-	(void)_server;
-	(void)_parsed;	
-	// TODO: this is not called when a user QUITs. Check if this is even needed
-}
+void CommandExecutor::_handleQuit(void)
+{}
 
 // NOTE: That case should NEVER be called
 void CommandExecutor::_errorNonExistent(Server &_server, t_parsed &_parsed)
@@ -66,7 +62,7 @@ bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 	case s_parsed::WHO:
 		return (_handleWho(_server, _parsed), true);
 	case s_parsed::QUIT:
-		return (_handleQuit(_server, _parsed), true);
+		return (_handleQuit(), true);
 	default:
 		return (_errorNonExistent(_server, _parsed), false);
 	}
