@@ -143,9 +143,13 @@ void Server::acceptPendingConnections(int lfd)
 
 bool Server::handleClient(int clientIdx, fd_set &read_fds)
 {
-	Client *cl = this->_clients[clientIdx];
-	int fd = cl->getSocketFd();
+	Client *cl; //= this->_clients[clientIdx];
+	int fd;// = cl->getSocketFd();
 
+	if (clientIdx < 0 || static_cast<size_t>(clientIdx) >= this->_clients.size())
+		return (false);
+	cl = this->_clients[clientIdx];
+	fd = cl->getSocketFd();
 	if (!FD_ISSET(fd, &read_fds))
 		return (false); // No data to read for this client
 	try
