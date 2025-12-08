@@ -123,7 +123,6 @@ std::string Channel::getModes(void) const
 		modes += positive_modes;
 	if (neg_modes == true)
 		modes += negative_modes;
-	std::cout << "MODES!! " << modes << std::endl;
 	return (modes);
 }
 

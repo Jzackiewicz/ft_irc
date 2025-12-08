@@ -39,7 +39,6 @@ std::vector<std::string> CommandParser::_stringTokenize(std::string s, std::stri
 		s.erase(0, pos + delimeter.length());
 	}
 	tokens.push_back(s);
-
 	return (tokens);
 }
 
@@ -77,8 +76,9 @@ t_parsed CommandParser::parseInput(int client_fd, std::string cmd)
 		return (parsed);
 
 	std::size_t firstNoSpace = cmd.find_first_not_of(" \t\v");
-	if (firstNoSpace != std::string::npos)
-		cmd = cmd.substr(firstNoSpace);
+	std::size_t lastNoSpace = cmd.find_last_not_of(" \t\v");
+	if (firstNoSpace != std::string::npos && lastNoSpace != std::string::npos)
+		cmd = cmd.substr(firstNoSpace, lastNoSpace + 1);
 
 	parsed.tokens = _stringTokenize(cmd, " ");
 

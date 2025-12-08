@@ -4,7 +4,6 @@ void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
 {
 	Client *client = _server.getClientByFd(_parsed.client_fd);
 
-	std::cout << "QUIT CALLED!!!" << std::endl;
 	if (_parsed.tokens.size() == 1)
 		_server.broadcastToAll(":" + client->getHostname() + " QUIT :No message" + "\r\n");
 	else
