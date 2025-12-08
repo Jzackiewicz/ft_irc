@@ -30,7 +30,7 @@ class CommandExecutor
 	static void _handlePing(Server &_server, t_parsed &_parsed);
 	static void _handlePart(Server &_server, t_parsed &_parsed);
 	static void _handleWho(Server &_server, t_parsed &_parsed);
-	static void _handleQuit(void);
+	static void _handleQuit(Server &_server, t_parsed &_parsed);
 	static void _errorNonExistent(Server &_server, t_parsed &_parsed);
 
   public:

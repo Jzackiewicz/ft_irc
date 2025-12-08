@@ -1,7 +1,16 @@
 #include "CommandExecutor.hpp"
 
-void CommandExecutor::_handleQuit(void)
-{}
+void CommandExecutor::_handleQuit(Server &_server, t_parsed &_parsed)
+{
+	Client *client = _server.getClientByFd(_parsed.client_fd);
+
+	std::cout << "QUIT CALLED!!!" << std::endl;
+	if (_parsed.tokens.size() == 1)
+		_server.broadcastToAll(":" + client->getHostname() + " QUIT :No message" + "\r\n");
+	else
+		_server.broadcastToAll(":" + client->getHostname() + " QUIT " + _parsed.tokens[1] + "\r\n");
+	_server.disconnectClient(client);
+}
 
 // NOTE: That case should NEVER be called
 void CommandExecutor::_errorNonExistent(Server &_server, t_parsed &_parsed)
@@ -16,21 +25,21 @@ void CommandExecutor::_errorNonExistent(Server &_server, t_parsed &_parsed)
 
 bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 {
-	Client *currentClient = _server.getClientByFd(_parsed.client_fd);
-	if (false == currentClient->isAuthenticated() &&
+	Client *client = _server.getClientByFd(_parsed.client_fd);
+	if (false == client->isAuthenticated() &&
 	    (_parsed.command != s_parsed::CAP && _parsed.command != s_parsed::PASS))
 	{
-		IrcUtil::sendNumeric(currentClient, "464", "", ERR_PASSWDMISMATCH_464());
+		IrcUtil::sendNumeric(client, "464", "", ERR_PASSWDMISMATCH_464());
 		return (true);
 	}
-	else if (true == currentClient->isAuthenticated() &&
-	         (currentClient->getNickname() == "" || currentClient->getUsername() == "") &&
+	else if (true == client->isAuthenticated() &&
+	         (client->getNickname() == "" || client->getUsername() == "") &&
 	         (_parsed.command != s_parsed::NICK && _parsed.command != s_parsed::USER))
 	{
 		std::cout << "\033[91mClient at fd number <\033[97m" << _parsed.client_fd <<  "\033[91m> didn't enter a nickname or username\033[0m" << std::endl;
-		IrcUtil::sendNumeric(currentClient, "431", "", ERR_NONICKNAMEGIVEN_431());
-		IrcUtil::sendRaw(currentClient, "ERROR :Closing Link: Nickname or Username not set\r\n");
-		_server.disconnectClient(currentClient);
+		IrcUtil::sendNumeric(client, "431", "", ERR_NONICKNAMEGIVEN_431());
+		IrcUtil::sendRaw(client, "ERROR :Closing Link: Nickname or Username not set\r\n");
+		_server.disconnectClient(client);
 		return (true);
 	}
 
@@ -65,7 +74,7 @@ bool CommandExecutor::executeCommand(Server &_server, t_parsed &_parsed)
 	case s_parsed::WHO:
 		return (_handleWho(_server, _parsed), true);
 	case s_parsed::QUIT:
-		return (_handleQuit(), true);
+		return (_handleQuit(_server, _parsed), true);
 	default:
 		return (_errorNonExistent(_server, _parsed), false);
 	}
